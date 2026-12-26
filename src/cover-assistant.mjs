@@ -1,6 +1,12 @@
 import { el } from "./shelf-elements.mjs";
 import { frame, recognition, scanText } from "./shelf-scan.mjs";
-import { enhance, candidates, searchURL } from "./core/cover-care.mjs";
+import {
+  enhance,
+  candidates,
+  searchURL,
+  readFields,
+  rankCovers,
+} from "./core/cover-care.mjs";
 
 async function request(address, invoke, signal) {
   if (invoke) return invoke("cover_lookup", { address });
@@ -120,13 +126,9 @@ export function coverAssistant({ book, button, t, dlg, invoke, apply }) {
     try {
       engine = recognition();
       const text = await scanText(plate, engine, false);
-      const lines = text
-        .split(/\n/)
-        .map((s) => s.trim())
-        .filter((s) => s.length > 1);
-      if (!lines.length) throw Error();
-      name.value = lines[0].slice(0, 150);
-      author.value = (lines[1] || "").slice(0, 120);
+      const fields = readFields(text, name.value, author.value);
+      name.value = fields.title;
+      author.value = fields.author;
       feedback.textContent = t(
         "Revisa el texto antes de buscar. La ficha no ha cambiado.",
       );
@@ -195,7 +197,7 @@ export function coverAssistant({ book, button, t, dlg, invoke, apply }) {
         const get = (address) => request(address, invoke, controller.signal);
         const list = isbn
           ? [{ url, title: "ISBN " + isbn }]
-          : candidates(JSON.parse(await get(url)).docs, query);
+          : candidates(JSON.parse(await get(url)).docs, query, author.value);
         let failed = false;
         const found = [];
         for (const item of list.slice(0, 3)) {
@@ -212,7 +214,7 @@ export function coverAssistant({ book, button, t, dlg, invoke, apply }) {
         }
         if (!panel.open) return;
         if (!found.length && failed) throw Error();
-        for (const item of found)
+        for (const item of rankCovers(found, query, author.value))
           card(
             results,
             [item.title, item.author].filter(Boolean).join(" · "),

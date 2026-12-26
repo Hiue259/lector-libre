@@ -1,4 +1,4 @@
-# Portadas y estanterías · Prueba 2
+# Portadas y estanterías · Prueba 3
 
 ## Actualizar en Android
 
@@ -10,9 +10,9 @@
 
 Elige **Portada → Mejorar portada**. Si la foto está oscura o tiene poco detalle, aparece un aviso. Compara las dos imágenes. **Usar mejora** corrige la exposición y realza los bordes. Una foto muy movida o sin información puede requerir otra toma.
 
-**Leer texto de la foto** usa el reconocimiento de texto local sobre la imagen corregida. Revisa el título y el autor sugeridos. Estos campos sirven para buscar y no cambian los datos de la ficha.
+**Leer texto de la foto** usa el reconocimiento de texto local sobre la imagen corregida. Solo completa los campos vacíos. Si la portada dice «Stephen King» antes de «Carrie», deja escrito el autor y borra el título en el panel para que lo vuelva a leer. Si ambos están vacíos, revisa el orden sugerido. Estos campos sirven para buscar y no cambian los datos de la ficha.
 
-Usa **Buscar en internet** para consultar [Open Library](https://openlibrary.org/dev/docs/api/covers). Si hay un ISBN válido, la consulta utiliza solo ese dato. Bórralo en este panel para buscar por título y autor. El resultado puede corresponder a otra edición, idioma o editorial. Compara la imagen y el tamaño en píxeles antes de pulsar **Usar portada**. La disponibilidad y la resolución dependen del catálogo.
+Usa **Buscar en internet** para consultar [Open Library](https://openlibrary.org/dev/docs/api/covers). Si hay un ISBN válido, la consulta utiliza solo ese dato. Bórralo en este panel para buscar por título y autor. Al buscar por texto, se priorizan las coincidencias de título y autor. Entre dos resultados equivalentes se muestra primero el que conserva más píxeles. El resultado puede corresponder a otra edición, idioma o editorial. Compara la imagen y el tamaño en píxeles antes de pulsar **Usar portada**. La disponibilidad y la resolución dependen del catálogo.
 
 **Deshacer cambio** recupera la versión inmediatamente anterior mientras editas. Pulsa **Guardar libro** para confirmar. La portada sustituye solo la cara frontal. Se conservan el lomo, la contraportada, los cantos y tu avance de lectura. Exporta antes de guardar si quieres conservar una copia permanente del original.
 

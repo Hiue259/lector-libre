@@ -97,9 +97,9 @@ try {
     ctx.fillStyle = "#676053";
     ctx.textAlign = "center";
     ctx.font = "bold 68px Arial";
-    ctx.fillText("CARRIE", 240, 230);
+    ctx.fillText("CARRIE", 240, 350);
     ctx.font = "bold 38px Arial";
-    ctx.fillText("STEPHEN KING", 240, 310);
+    ctx.fillText("STEPHEN KING", 240, 190);
     return c.toDataURL().split(",")[1];
   });
   const picker = page.waitForEvent("filechooser");
@@ -124,6 +124,7 @@ try {
   const panel = page.locator(".ph-assist");
   if (process.env.PH_SHOTS)
     await page.screenshot({ path: process.env.PH_SHOTS + "/comparar.png" });
+  await panel.getByLabel("Título", { exact: true }).fill("");
   await click("Leer texto de la foto");
   await page.waitForFunction(
     () => !document.querySelector(".ph-assist .ph-row button").disabled,
@@ -131,6 +132,10 @@ try {
   assert.match(
     await panel.getByLabel("Título", { exact: true }).inputValue(),
     /CARRIE/i,
+  );
+  assert.equal(
+    await panel.getByLabel("Autor", { exact: true }).inputValue(),
+    "Stephen King",
   );
   assert.equal(await page.evaluate(() => window.lookups), undefined);
   await click("Usar mejora");

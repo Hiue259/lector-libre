@@ -1,6 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { enhance, searchURL, candidates } from "../src/core/cover-care.mjs";
+import {
+  enhance,
+  searchURL,
+  candidates,
+  readFields,
+  rankCovers,
+} from "../src/core/cover-care.mjs";
 test("low light improves without changing original data or alpha", () => {
   const a = new Uint8ClampedArray(16 * 16 * 4);
   for (let i = 0; i < a.length; i += 4) a.set([32, 32, 32, 255], i);
@@ -48,5 +54,32 @@ test("prioritize matching titles and discard untrusted cover IDs", () => {
   assert.equal(
     list[0].url,
     "https://covers.openlibrary.org/b/id/7-L.jpg?default=false",
+  );
+});
+test("author-first covers respect existing fields and ignore repeated lines", () => {
+  const photo = "STEPHEN KING\nCARRIE\nCARRIE";
+  assert.deepEqual(readFields(photo, "", "Stephen King"), {
+    title: "CARRIE",
+    author: "Stephen King",
+  });
+  assert.deepEqual(readFields(photo, "Carrie", ""), {
+    title: "Carrie",
+    author: "STEPHEN KING",
+  });
+  assert.deepEqual(readFields("noise", "Carrie", "Stephen King"), {
+    title: "Carrie",
+    author: "Stephen King",
+  });
+  assert.throws(() => readFields("", "", ""));
+});
+test("prefer the right author, then the larger matching cover", () => {
+  const items = ["Otros", "Ána", "Ana"].map((author, i) => ({
+    title: "Mar",
+    author,
+    canvas: { width: [900, 200, 500][i], height: 800 },
+  }));
+  assert.deepEqual(
+    rankCovers(items, "MAR", "Ana").map((i) => i.canvas.width),
+    [500, 200, 900],
   );
 });

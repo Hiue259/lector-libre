@@ -14,7 +14,40 @@ export function searchURL(code, title, author) {
   return "https://openlibrary.org/search.json?" + q;
 }
 
-export function candidates(docs, title) {
+export function readFields(text, title, author) {
+  const lines = text
+    .split(/\n/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 1 && matchKey(s));
+  if (!lines.length) throw Error("OCR");
+  const known = [title, author].map(matchKey);
+  const available = lines.filter((line) => !known.includes(matchKey(line)));
+  const name = title.trim() || available.shift() || "";
+  return {
+    title: name.slice(0, 150),
+    author: (
+      author.trim() ||
+      available.find((line) => matchKey(line) !== matchKey(name)) ||
+      ""
+    ).slice(0, 120),
+  };
+}
+
+export function rankCovers(list, title, author = "") {
+  const key = matchKey(author);
+  const score = (item) => {
+    const writer = matchKey(item.author);
+    return (
+      (matchKey(item.title) === matchKey(title) ? 3 : 0) +
+      (!key || !writer ? 0 : writer === key ? 1 : -1)
+    );
+  };
+  const area = (item) =>
+    item.canvas ? item.canvas.width * item.canvas.height : 0;
+  return list.sort((a, b) => score(b) - score(a) || area(b) - area(a));
+}
+
+export function candidates(docs, title, author = "") {
   const found = new Map();
   for (const item of docs.slice(0, 6)) {
     const id = item?.cover_i;
@@ -34,8 +67,7 @@ export function candidates(docs, title) {
       url: base + "id/" + id + "-L.jpg?default=false",
     });
   }
-  const exact = (b) => Number(matchKey(b.title) === matchKey(title));
-  return [...found.values()].sort((a, b) => exact(b) - exact(a));
+  return rankCovers([...found.values()], title, author);
 }
 
 export function enhance(data, w, h) {
