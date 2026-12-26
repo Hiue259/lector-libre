@@ -54,6 +54,7 @@ export async function qualityHint(src, t) {
     image.getContext("2d").getImageData(0, 0, w, h).data,
     w,
     h,
+    false,
   );
   return [
     dark ? t("Poca luz.") : "",

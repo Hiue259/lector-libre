@@ -1,3 +1,4 @@
+import { weights } from "./cover-weights.mjs";
 import { isbn13, matchKey } from "./shelf-scan.mjs";
 const base = "https://covers.openlibrary.org/b/";
 export function searchURL(code, title, author) {
@@ -70,7 +71,26 @@ export function candidates(docs, title, author = "") {
   return rankCovers([...found.values()], title, author);
 }
 
-export function enhance(data, w, h) {
+export function restoreLight(light, w) {
+  const output = new Float32Array(light.length);
+  const offsets = [-w - 1, -w, -w + 1, -1, 1, w - 1, w, w + 1];
+  const x = new Float32Array(8);
+  for (let i = w + 1; i < light.length - w - 1; i++) {
+    if (i % w === 0 || i % w === w - 1) continue;
+    for (let j = 0; j < 8; j++) x[j] = light[i + offsets[j]] - light[i];
+    let delta = 0;
+    for (let k = 0; k < weights.length; k++) {
+      const f = weights[k];
+      let z = f[8];
+      for (let j = 0; j < 8; j++) z += x[j] * f[j];
+      delta += (Math.max(0, z) - Math.max(0, f[8])) * f[9];
+    }
+    output[i] = Math.max(-32, Math.min(32, delta));
+  }
+  return output;
+}
+
+export function enhance(data, w, h, restore = true) {
   const pixels = new Uint8ClampedArray(data);
   const light = new Uint8Array(w * h),
     hist = new Uint32Array(256);
@@ -90,6 +110,7 @@ export function enhance(data, w, h) {
     dark = mid < 84 && high < 210;
   const gamma = dark ? Math.max(0.52, (0.8 * mid) / 84) : 0.97;
   const lift = dark ? Math.min(1.35, 220 / high) : 1;
+  const correction = restore ? restoreLight(light, w) : null;
   let edges = 0;
   for (let i = 0; i < light.length; i++) {
     const y = light[i];
@@ -101,11 +122,12 @@ export function enhance(data, w, h) {
       4;
     const d = y - blur;
     if (Math.abs(d) > 8) edges++;
-    const sharp = Math.abs(d) < 2 ? 0 : Math.max(-19, Math.min(19, d * 1.15));
+    const sharp = correction?.[i] ?? 0;
     const gain = y
       ? Math.min(4, (255 * (y / 255) ** gamma * lift) / y, 255 / y)
       : 1;
-    for (let k = i * 4; k < i * 4 + 3; k++) pixels[k] = data[k] * gain + sharp;
+    for (let k = i * 4; k < i * 4 + 3; k++)
+      pixels[k] = (data[k] + sharp) * gain;
   }
   return { pixels, dark, soft: edges / light.length < 0.009 };
 }

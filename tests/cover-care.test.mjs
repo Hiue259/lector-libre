@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   enhance,
+  restoreLight,
   searchURL,
   candidates,
   readFields,
@@ -82,4 +83,22 @@ test("prefer the right author, then the larger matching cover", () => {
     rankCovers(items, "MAR", "Ana").map((i) => i.canvas.width),
     [500, 200, 900],
   );
+});
+test("local neural filter leaves uniform colors alone and reduces synthetic noise", () => {
+  const light = new Uint8Array(64 * 64).fill(110);
+  assert.ok(restoreLight(light, 64).every((v) => v === 0));
+  let state = 19;
+  for (let i = 0; i < light.length; i++) {
+    state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+    light[i] += (state % 29) - 14;
+  }
+  const delta = restoreLight(light, 64);
+  let before = 0,
+    after = 0;
+  for (let i = 0; i < light.length; i++) {
+    assert.ok(Math.abs(delta[i]) <= 32);
+    before += (light[i] - 110) ** 2;
+    after += (light[i] + delta[i] - 110) ** 2;
+  }
+  assert.ok(after < before);
 });

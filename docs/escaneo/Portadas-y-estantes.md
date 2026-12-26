@@ -1,4 +1,4 @@
-# Portadas y estanterías · Prueba 3
+# Portadas y estanterías · Prueba 4
 
 ## Actualizar en Android
 
@@ -25,6 +25,11 @@ Usa **Buscar en internet** para consultar [Open Library](https://openlibrary.org
 
 ## Límites de la prueba
 
-La foto se procesa localmente. Solo se consulta el catálogo al pulsar el botón de búsqueda. El reconocimiento de letras usa el modelo de Tesseract. La corrección de iluminación y enfoque usa procesamiento de imagen y no necesita Ollama. Las portadas se guardan como JPEG de hasta 1000 × 1500 píxeles, sin ampliar un archivo de menor resolución.
+La foto se procesa localmente. Solo se consulta el catálogo al pulsar el botón de búsqueda. El reconocimiento de letras usa el modelo de Tesseract. En **Luz y nitidez**, una red neuronal local estima cuánto ajustar el brillo de cada píxel a partir de sus ocho vecinos. El ajuste tiene un límite de 32 niveles antes de corregir la exposición. Funciona sin conexión y sin Ollama. Compara las letras pequeñas antes de guardar. Puede suavizar detalles o acentuar bordes y no recupera información perdida por completo. Las portadas se guardan como JPEG de hasta 1000 × 1500 píxeles, sin ampliar un archivo de menor resolución.
 
 La demostración HTML y las aplicaciones nativas guardan sus colecciones por separado. La compilación para Windows es portátil y sin firma de distribución. La APK usa firma de desarrollo.
+
+
+## Comprobación del modelo
+
+El archivo scripts/train-cover.py reproduce el entrenamiento con NumPy y Pillow. Se usaron 240 imágenes sintéticas con trazos, figuras y texto, más 45 distintas para la evaluación. En estas últimas, el error cuadrático medio de luminancia bajó de 247,53 a 185,43 antes de corregir la exposición. Esta cifra mide el filtro en datos sintéticos y no predice el resultado en una foto concreta. Falta probarlo en un teléfono real.
