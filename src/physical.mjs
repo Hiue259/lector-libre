@@ -1,3 +1,5 @@
+import { shelfView } from "./shelf-view.mjs";
+import { coverAssistant, qualityHint } from "./cover-assistant.mjs";
 import { shelfPhotos } from "./shelf-photo.mjs";
 import { decorate, stylePanel } from "./shelf-decor.mjs";
 import { el, drag } from "./shelf-elements.mjs";
@@ -88,6 +90,7 @@ export async function physicalShelf(
     dlg.scrollTop = 0;
   }
   function page(title, exit) {
+    dlg.classList.remove("ph-focus");
     back = exit;
     dlg.innerHTML =
       '<header><h2></h2></header><p role="alert" class="ph-error"></p>';
@@ -361,6 +364,7 @@ export async function physicalShelf(
       ],
     );
     const empty = el("p", "ph-note", t("Sin coincidencias"));
+    let showCount;
     function applyFilters() {
       let count = 0;
       shelf.querySelectorAll(".ph-item").forEach((node, i) => {
@@ -389,6 +393,7 @@ export async function physicalShelf(
         if (!node.hidden) count++;
       });
       empty.hidden = !!count || !books.length;
+      showCount?.(count);
     }
     if (books.length) dlg.append(filter, empty);
     function eligible() {
@@ -528,7 +533,7 @@ export async function physicalShelf(
 
       const cover = el("span", "ph-cover");
       cover.style.backgroundColor = colors[b.id.charCodeAt(0) % colors.length];
-      surface(cover, b, b.spine ? "spine" : "front");
+
       n.append(cover);
       if (b.total) {
         const meter = el("progress", "");
@@ -548,6 +553,8 @@ export async function physicalShelf(
       };
       shelf.append(n);
     });
+    if (books.length)
+      showCount = shelfView(dlg, shelf, books, button, t, surface);
     applyFilters();
     decorate(shelf, decor, t, false);
     dlg.append(shelf);
@@ -608,12 +615,67 @@ export async function physicalShelf(
         rotate();
       },
     );
-    stage.append(cube);
+    const zoom = button(
+      "Ampliar",
+      () => {
+        const big = stage.classList.toggle("ph-big");
+        zoom.textContent = t(big ? "Reducir" : "Ampliar");
+        zoom.setAttribute("aria-pressed", String(big));
+        stage.scrollIntoView({ block: "nearest" });
+      },
+      "ph-zoom",
+    );
+    zoom.onpointerdown = (e) => e.stopPropagation();
+    stage.append(cube, zoom);
     rotate();
     const tabs = el("div", "ph-tabs"),
       actions = el("div", "ph-row");
     let selected = 0;
+    const assist = button("Mejorar portada", () =>
+      coverAssistant({
+        book,
+        button,
+        t,
+        dlg,
+        invoke,
+        apply(value) {
+          previous = book.photos.front;
+          book.photos.front = value;
+          yaw = 0;
+          pitch = 0;
+          rotate();
+          undo.hidden = false;
+          refresh();
+        },
+      }),
+    );
+    let previous;
+    const undo = button("Deshacer cambio", () => {
+      if (previous) book.photos.front = previous;
+      else delete book.photos.front;
+      previous = undefined;
+      undo.hidden = true;
+      refresh();
+    });
+    undo.hidden = true;
+    const help = el("div", "ph-row ph-cover-tools");
+    const warning = el("span", "ph-quality");
+    warning.setAttribute("role", "status");
+    help.append(assist, undo, warning);
+    let inspected;
     function refresh() {
+      help.hidden = faces[selected] !== "front";
+      const photo = book.photos.front;
+      if (inspected !== photo) {
+        inspected = photo;
+        warning.textContent = "";
+        if (photo)
+          qualityHint(photo, t)
+            .then((hint) => {
+              if (photo === inspected) warning.textContent = hint;
+            })
+            .catch(() => {});
+      }
       faces.forEach((face, i) => {
         surface(cube.children[i], book, face);
         const tab = tabs.children[i];
@@ -640,6 +702,7 @@ export async function physicalShelf(
         camera,
         (image) => {
           crop(image, face, (value) => {
+            if (face === "front") undo.hidden = true;
             book.photos[face] = value;
             if (face === "spine" && !book.photos.front)
               check.checked = book.spine = true;
@@ -654,6 +717,7 @@ export async function physicalShelf(
       button("Cámara", () => pick(true)),
       button("Elegir foto", () => pick(false)),
       button("Quitar foto", () => {
+        if (selected === 0) undo.hidden = true;
         delete book.photos[faces[selected]];
         refresh();
       }),
@@ -663,6 +727,7 @@ export async function physicalShelf(
       el("p", "ph-note", t("Arrastra el libro para girarlo o elige una cara.")),
       tabs,
       actions,
+      help,
     );
     refresh();
     for (const [key, label, max] of [

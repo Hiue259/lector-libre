@@ -632,11 +632,15 @@ export async function shelfPicture(shelf, decor, download) {
     ctx.fillRect(0, y + 190, width, 14);
     for (let x = 0; x < width; x += 12) {
       const cy = y + 9 + 12 * Math.sin((Math.PI * (x % 144)) / 144);
-      if (decor.greenery) {
+      if (decor.greenery && !shelf.classList.contains("ph-tidy")) {
         ctx.fillStyle = "#63834f";
         ctx.fillRect(x, cy, 15, 9);
       }
-      if (decor.lights && x % 24 === 0) {
+      if (
+        decor.lights &&
+        !shelf.classList.contains("ph-tidy") &&
+        x % 24 === 0
+      ) {
         ctx.fillStyle = "#ffe5a4";
         ctx.beginPath();
         ctx.arc(x, cy, 4, 0, 7);
@@ -645,7 +649,8 @@ export async function shelfPicture(shelf, decor, download) {
     }
     ctx.font = "16px serif";
     ctx.fillStyle = "#f0d695";
-    ctx.fillText(shelf.dataset.motif, 8, y + 27);
+    if (!shelf.classList.contains("ph-tidy"))
+      ctx.fillText(shelf.dataset.motif, 8, y + 27);
   }
   for (const node of shelf.querySelectorAll(".ph-cover,.ph-object")) {
     const rect = node.getBoundingClientRect(),
@@ -653,6 +658,7 @@ export async function shelfPicture(shelf, decor, download) {
       y = rect.top - root.top,
       w = rect.width,
       h = rect.height;
+    if (!w || !h) continue;
     const svg = node.querySelector("svg");
     if (svg) {
       await paint(

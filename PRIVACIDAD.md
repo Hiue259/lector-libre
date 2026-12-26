@@ -25,3 +25,9 @@ Los perfiles privados nuevos y las copias cifradas usan Web Crypto, PBKDF2-SHA25
 El envío directo usa un canal WebRTC con intercambio manual de dos códigos. Usa equipos de confianza. Los códigos de conexión pueden contener datos de red. No los publiques. No se configuran servidores STUN ni TURN. El envío incluye toda la biblioteca física abierta y su decoración, incluidas imágenes, citas y nombres de personas. Las conexiones dependen del navegador y la red.
 
 La IA se solicita manualmente. Los fragmentos, preguntas y contexto de la conversación se envían al Ollama local en 127.0.0.1:11434. Las recomendaciones envían títulos, géneros y valoraciones tras confirmar. Las respuestas pueden contener errores o adelantar acontecimientos. El control del fragmento es manual.
+
+## Portadas de libros físicos
+
+La corrección de luz y nitidez y la lectura de texto de una foto funcionan en el dispositivo. Pulsar **Mejorar portada** abre una vista previa local. Solo al pulsar **Buscar en internet** se consulta Open Library. La búsqueda envía el ISBN si está indicado. En su ausencia usa el título y el autor escritos en el panel. Las imágenes se sirven desde Open Library y pueden redirigirse a Internet Archive. Estos servicios reciben los datos de conexión habituales, incluida la dirección IP. La aplicación no sube la foto ni la biblioteca.
+
+Una portada elegida se incorpora a la ficha al guardar el libro. Las copias del estante físico incluyen esa imagen. La vista de portadas, lomos o mixta y el tamaño se recuerdan en este dispositivo para todos los perfiles.

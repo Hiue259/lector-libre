@@ -25,12 +25,15 @@ android {
         if (providers.environmentVariable("LECTOR_SCAN_PREVIEW").orNull == "1") {
             applicationIdSuffix = ".scanpreview"
             manifestPlaceholders["readerLabel"] = "Lector Libre Escáner"
-            versionNameSuffix = "-scan"
+            versionNameSuffix = "-scan.2"
         }
         testInstrumentationRunner = "org.lectorlibre.reader.AndroidFunctionsTest"
         minSdk = 24
         targetSdk = 37
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
+        if (providers.environmentVariable("LECTOR_SCAN_PREVIEW").orNull == "1") {
+            versionCode = versionCode!! + 1
+        }
         versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")
     }
     buildTypes {

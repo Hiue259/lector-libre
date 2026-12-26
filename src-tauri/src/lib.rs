@@ -4,6 +4,7 @@ mod assets;
 mod backup;
 mod book_files;
 mod cover;
+mod cover_lookup;
 mod diagnostics;
 mod drive;
 mod mobile;
@@ -178,6 +179,7 @@ pub fn run() {
             app_updates::check_app_releases,
             app_updates::open_app_release,
             reading_ai::reading_assistant,
+            cover_lookup::cover_lookup,
             mobile_chrome,
             mobile::mobile_speech,
             mobile::mobile_scan,
