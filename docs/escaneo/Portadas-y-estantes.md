@@ -1,10 +1,20 @@
-# Portadas y estanterías · Prueba 5
+# Portadas y estanterías · Prueba 6
 
 ## Actualizar en Android
 
 1. En la prueba anterior, usa **Exportar estante** o **Copia cifrada** y guarda el archivo fuera de la aplicación. El ZIP de la biblioteca digital no incluye las fotos de los libros físicos.
 2. Abre la APK ARM64 en el teléfono y elige **Actualizar**. Conserva la instalación anterior. Si Android rechaza la actualización, no desinstales ni borres datos.
 3. Abre **Lector Libre Escáner → Libros físicos**. Elige un libro. Con **Ampliar** puedes girarlo y revisar los detalles de cada cara.
+
+## Organizar libros desde el teléfono
+
+1. En **Libros físicos**, filtra por **Habitación**, **Mueble** o **Repisa**. Los filtros muestran las ubicaciones registradas. Si acabas de escanear una estantería, prueba a elegir el número de la fila en **Repisa**.
+2. Pulsa **Organizar libros**. Solo aparecen los libros visibles con los filtros actuales. Toca las filas que quieras cambiar o pulsa **Seleccionar todos**.
+3. Escribe la ubicación de destino. Por ejemplo, escribe *Sala* y *Roble* y deja **Repisa** vacía para conservar la fila de cada libro. Esta acción actualiza la ubicación en las fichas.
+4. Si quieres cambiar también el orden de los libros en pantalla, elige **Título** o **Autor**. Solo se reordenan las posiciones de los libros marcados. **Orden actual** conserva las posiciones.
+5. Pulsa **Aplicar cambios** para guardar o **Cancelar** para salir sin cambiar nada. Si un libro deja de coincidir con un filtro de ubicación, cambia el filtro para verlo.
+
+Los libros añadidos a mano heredan la ubicación filtrada. Antes de reorganizar toda la colección, usa **Exportar estante** para conservar una copia del orden anterior.
 
 ## Mejorar las seis caras del libro
 

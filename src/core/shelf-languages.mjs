@@ -1,4 +1,15 @@
 export const shelfLanguages = [
+  ["Organizar libros", "Organize books", "Organizar livros"],
+  ["Seleccionar todos", "Select all", "Selecionar todos"],
+  ["Quitar selección", "Deselect all", "Desmarcar todos"],
+  ["Aplicar cambios", "Apply changes", "Aplicar alterações"],
+  ["Ordenar por", "Sort by", "Ordenar por"],
+  ["Orden actual", "Current order", "Ordem atual"],
+  [
+    "Deja en blanco los campos que quieras conservar.",
+    "Leave fields blank to keep their current values.",
+    "Deixe em branco os campos que deseja manter.",
+  ],
   ["Grande", "Large", "Grande"],
   ["Mixta", "Mixed", "Mista"],
   ["Portadas", "Covers", "Capas"],

@@ -547,7 +547,7 @@ dialog.ph-crop {
 .ph .ph-filters {
   display: grid;
   gap: 10px;
-  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-columns: 2fr repeat(4, minmax(0, 1fr));
   margin: 14px 0;
 }
 .ph .ph-filters label,
@@ -1035,4 +1035,58 @@ dialog.ph.ph-focus {
   .ph-big .ph-book {
     zoom: 1.54;
   }
+}
+.ph-pick-list {
+  max-height: clamp(116px, 30dvh, 360px);
+  overflow-y: auto;
+  border-block: 1px solid var(--line);
+  margin-top: 12px;
+}
+.ph .ph-pick-list label {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 22px 32px 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 9px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.ph-pick-list label + label {
+  border-top: 1px solid var(--line);
+}
+.ph-pick-list label:has(:checked) {
+  background: var(--hover);
+}
+.ph-pick-list input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+.ph-pick-list small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+}
+.ph-mini {
+  height: 46px;
+  background: var(--side) center / contain no-repeat;
+  border-radius: 2px;
+}
+.ph-destination {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.ph .ph-destination label {
+  margin: 0;
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+  min-width: 0;
+}
+.ph-destination input,
+.ph-destination select {
+  min-height: 44px;
 }

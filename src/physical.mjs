@@ -1,3 +1,4 @@
+import { locationFilters, organize } from "./shelf-organize.mjs";
 import { shelfView } from "./shelf-view.mjs";
 import { coverAssistant, qualityHint } from "./cover-assistant.mjs";
 import { shelfPhotos } from "./shelf-photo.mjs";
@@ -63,7 +64,7 @@ export async function physicalShelf(
   dlg.setAttribute("aria-label", t("Libros físicos"));
   let profile = "",
     pass = "",
-    room = "",
+    location = {},
     db,
     decor = shelfStyle(),
     books = [],
@@ -139,7 +140,7 @@ export async function physicalShelf(
         pass = pwd;
         books = next;
         decor = style;
-        room = "";
+        location = {};
         show();
       } catch {
         message("Clave incorrecta o perfil no disponible.");
@@ -337,18 +338,7 @@ export async function physicalShelf(
       applyFilters();
     });
     search.type = "search";
-    const rooms = [...new Set(books.map((b) => b.meta?.room).filter(Boolean))];
-    if (!rooms.includes(room)) room = "";
-    field(
-      filter,
-      t("Habitación"),
-      room,
-      (v) => {
-        room = v;
-        applyFilters();
-      },
-      [["", t("Todas")], ...rooms.map((r) => [r, r])],
-    );
+    locationFilters(filter, books, location, t, applyFilters);
     field(
       filter,
       t("Vista"),
@@ -365,6 +355,13 @@ export async function physicalShelf(
       ],
     );
     const empty = el("p", "ph-note", t("Sin coincidencias"));
+    const organizeButton = button("Organizar libros", () => {
+      const nodes = shelf.querySelectorAll(".ph-item");
+      const visible = books.filter((b, i) => !nodes[i].hidden);
+      if (visible.length)
+        organize({ books, visible, dlg, page, show, button, t, commit });
+    });
+    if (books.length) tools.append(organizeButton);
     let showCount;
     function applyFilters() {
       let count = 0;
@@ -387,13 +384,16 @@ export async function physicalShelf(
               m.diary,
             ].join(" "),
           ).includes(query) ||
-          (!!room && m.room !== room) ||
+          Object.entries(location).some(
+            ([key, value]) => value && m[key] !== value,
+          ) ||
           (condition === "unfinished"
             ? !!b.total && b.page === b.total
             : !!condition && !m[condition]);
         if (!node.hidden) count++;
       });
       empty.hidden = !!count || !books.length;
+      organizeButton.disabled = !count;
       showCount?.(count);
     }
     if (books.length) dlg.append(filter, empty);
@@ -581,7 +581,7 @@ export async function physicalShelf(
     if (!book.meta)
       book.meta = details({
         added: index < 0 ? localDay() : "",
-        room: index < 0 ? room : "",
+        ...(index < 0 ? location : {}),
       });
     const initial = JSON.stringify(book);
     const leave = () => {
