@@ -36,19 +36,23 @@ function jpeg(canvas) {
   }
   throw Error();
 }
-async function load(src) {
+async function load(src, localPhoto = false) {
   const image = new Image();
   image.src = src;
   await image.decode();
   const w = image.naturalWidth,
     h = image.naturalHeight;
-  if (w < 180 || h < 240 || w * h > 16000000) throw Error();
+  if (
+    (localPhoto ? Math.min(w, h) < 16 : w < 180 || h < 240) ||
+    w * h > 16000000
+  )
+    throw Error();
   const scale = Math.min(1, 1000 / w, 1500 / h);
   return frame(image, w * scale, h * scale);
 }
 
 export async function qualityHint(src, t) {
-  const image = await load(src);
+  const image = await load(src, true);
   const { width: w, height: h } = image;
   const { dark, soft } = enhance(
     image.getContext("2d").getImageData(0, 0, w, h).data,
@@ -64,7 +68,16 @@ export async function qualityHint(src, t) {
     .join(" ");
 }
 
-export function coverAssistant({ book, button, t, dlg, invoke, apply }) {
+export function coverAssistant({
+  book,
+  face,
+  title,
+  button,
+  t,
+  dlg,
+  invoke,
+  apply,
+}) {
   const panel = el("dialog", "ph ph-assist"),
     head = el("header", ""),
     gallery = el("div", "cover-gallery"),
@@ -73,7 +86,8 @@ export function coverAssistant({ book, button, t, dlg, invoke, apply }) {
     fields = el("div", "cover-fields"),
     row = el("div", "ph-row"),
     controller = new AbortController();
-  const title = t("Mejorar portada");
+  const front = face === "front";
+  panel.dataset.face = face;
   panel.setAttribute("aria-label", title);
   head.append(
     el("h2", "", title),
@@ -92,7 +106,7 @@ export function coverAssistant({ book, button, t, dlg, invoke, apply }) {
   const code = field("ISBN", book.meta.isbn, 24),
     name = field("Título", book.title, 150),
     author = field("Autor", book.author, 120);
-  const source = book.photos.front;
+  const source = book.photos[face];
   let engine, plate;
   function card(parent, label, canvas, action) {
     const box = el("div", "cover-option");
@@ -146,7 +160,7 @@ export function coverAssistant({ book, button, t, dlg, invoke, apply }) {
   read.disabled = true;
   async function local() {
     try {
-      const original = await load(source);
+      const original = await load(source, true);
       if (!panel.open) return;
       card(gallery, t("Original"), original);
       const { width: w, height: h } = original,
@@ -157,13 +171,36 @@ export function coverAssistant({ book, button, t, dlg, invoke, apply }) {
         h,
       );
       plate = frame(null, w, h);
-      plate.getContext("2d").putImageData(new ImageData(pixels, w, h), 0, 0);
-      card(gallery, t("Luz y nitidez"), plate, "Usar mejora");
+      const full = frame(null, w, h);
+      full.getContext("2d").putImageData(new ImageData(pixels, w, h), 0, 0);
+      const intensity = el("input", "");
+      const label = el("label", "ph-strength", t("Intensidad"));
+      const amount = el("output", "");
+      intensity.type = "range";
+      intensity.min = "5";
+      intensity.max = "100";
+      intensity.step = "5";
+      intensity.value = dark ? "50" : "85";
+      intensity.setAttribute("aria-label", t("Intensidad"));
+      const preview = plate.getContext("2d");
+      intensity.oninput = () => {
+        amount.value = intensity.value + " %";
+        preview.drawImage(original, 0, 0);
+        preview.globalAlpha = Number(intensity.value) / 100;
+        preview.drawImage(full, 0, 0);
+        preview.globalAlpha = 1;
+      };
+      label.append(intensity, amount);
+      note.before(label);
+      intensity.oninput();
+      card(gallery, t("Luz y nitidez con IA"), plate, "Usar mejora");
       note.textContent = [
         dark ? t("Poca luz.") : "",
         soft ? t("Se distinguen pocos detalles.") : "",
         t(
-          "Si las letras siguen borrosas, prueba otra foto o busca la edición.",
+          front
+            ? "Si las letras siguen borrosas, prueba otra foto o busca la edición."
+            : "Compara los detalles antes de aplicar la mejora. La foto se procesa en este dispositivo.",
         ),
       ]
         .filter(Boolean)
@@ -171,7 +208,9 @@ export function coverAssistant({ book, button, t, dlg, invoke, apply }) {
       read.disabled = find.disabled;
     } catch {
       note.textContent = t(
-        "No se pudo leer la foto. Escribe el título o el ISBN.",
+        front
+          ? "No se pudo leer la foto. Escribe el título o el ISBN."
+          : "No se pudo leer la foto. Prueba otra imagen.",
       );
     }
   }
@@ -242,23 +281,23 @@ export function coverAssistant({ book, button, t, dlg, invoke, apply }) {
   );
   if (source) row.append(read);
   row.append(find);
-  panel.append(
-    head,
-    gallery,
-    note,
-    el("h3", "", t("Buscar otra edición")),
-    el(
-      "p",
-      "ph-note",
-      t(
-        "Al buscar, Open Library recibe solo el ISBN o, si está vacío, el título y el autor. La foto se queda aquí.",
+  panel.append(head, gallery, note);
+  if (!front) panel.append(feedback);
+  else
+    panel.append(
+      el("h3", "", t("Buscar otra edición")),
+      el(
+        "p",
+        "ph-note",
+        t(
+          "Al buscar, Open Library recibe solo el ISBN o, si está vacío, el título y el autor. La foto se queda aquí.",
+        ),
       ),
-    ),
-    fields,
-    row,
-    feedback,
-    results,
-  );
+      fields,
+      row,
+      feedback,
+      results,
+    );
   dlg.append(panel);
   panel.onclose = () => {
     controller.abort();

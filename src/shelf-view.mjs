@@ -7,6 +7,7 @@ export function shelfView(dlg, shelf, books, button, t, surface) {
     ["mixed", "Mixta"],
     ["front", "Portadas"],
     ["spine", "Lomos"],
+    ["back", "Contraportadas"],
   ];
   const sizes = [
     ["small", "Compacto"],
@@ -15,9 +16,11 @@ export function shelfView(dlg, shelf, books, button, t, surface) {
   ];
   const key = "lector-libre.shelf-view.v1";
   let mode = "mixed",
-    size = "normal";
+    size = "normal",
+    tidyMode = false;
   try {
     const stored = JSON.parse(localStorage.getItem(key));
+    tidyMode = stored?.tidy === true;
     if (options.some(([v]) => v === stored?.mode)) mode = stored.mode;
     if (sizes.some(([v]) => v === stored?.size)) size = stored.size;
   } catch {}
@@ -27,6 +30,9 @@ export function shelfView(dlg, shelf, books, button, t, surface) {
   resize.value = size;
   function draw() {
     shelf.dataset.size = size;
+    shelf.classList.toggle("ph-tidy", tidyMode);
+    tidy.textContent = t(tidyMode ? "Ver adornos" : "Ocultar adornos");
+    tidy.setAttribute("aria-pressed", String(tidyMode));
     for (const node of modes.children)
       node.setAttribute("aria-pressed", String(node.dataset.mode === mode));
     shelf.querySelectorAll(".ph-item").forEach((node, i) => {
@@ -37,14 +43,17 @@ export function shelfView(dlg, shelf, books, button, t, surface) {
       node.dataset.pose = mode === "mixed" ? (b.meta?.pose ?? "") : "";
       node.classList.toggle("narrow", spine);
       const face = node.querySelector(".ph-cover");
-      surface(face, b, spine ? "spine" : "front");
-      face.classList.toggle("ph-cloth", !b.photos[spine ? "spine" : "front"]);
+      const side = spine ? "spine" : mode === "back" ? "back" : "front";
+      node.dataset.face = side;
+      surface(face, b, side);
+      if (side === "back" && !b.photos.back) face.textContent = b.title;
+      face.classList.toggle("ph-cloth", !b.photos[side]);
     });
   }
   function save() {
     draw();
     try {
-      localStorage.setItem(key, JSON.stringify({ mode, size }));
+      localStorage.setItem(key, JSON.stringify({ mode, size, tidy: tidyMode }));
     } catch {}
   }
   resize.onchange = () => {
@@ -68,9 +77,8 @@ export function shelfView(dlg, shelf, books, button, t, surface) {
   const count = el("span", "ph-count");
   count.setAttribute("role", "status");
   const tidy = button("Ocultar adornos", () => {
-    const off = shelf.classList.toggle("ph-tidy");
-    tidy.textContent = t(off ? "Ver adornos" : "Ocultar adornos");
-    tidy.setAttribute("aria-pressed", String(off));
+    tidyMode = !tidyMode;
+    save();
   });
   tools.append(modes, resize, focus, tidy, count);
   dlg.append(tools);

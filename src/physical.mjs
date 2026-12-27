@@ -263,6 +263,7 @@ export async function physicalShelf(
       button("Decorar", () => {
         page("Decorar", show);
         const preview = shelf.cloneNode(true);
+        preview.classList.remove("ph-tidy");
         preview.querySelectorAll(".ph-item").forEach((b) => {
           b.disabled = true;
           b.draggable = false;
@@ -517,7 +518,7 @@ export async function physicalShelf(
     books.forEach((b, i) => {
       const n = button(
         "",
-        () => edit(i),
+        () => edit(i, n.dataset.face),
         "ph-item" + (b.spine ? " narrow" : ""),
       );
       n.setAttribute(
@@ -564,7 +565,7 @@ export async function physicalShelf(
     next.splice(to, 0, ...next.splice(from, 1));
     return commit(next);
   }
-  function edit(index = -1) {
+  function edit(index = -1, initialFace = "front") {
     const book =
       index < 0
         ? {
@@ -630,42 +631,60 @@ export async function physicalShelf(
     rotate();
     const tabs = el("div", "ph-tabs"),
       actions = el("div", "ph-row");
-    let selected = 0;
-    const assist = button("Mejorar portada", () =>
+    let selected = Math.max(0, faces.indexOf(initialFace));
+    const previous = new Map();
+    function orient() {
+      yaw = [0, 90, -90, 180, 0, 0][selected];
+      pitch = [0, 0, 0, 0, -90, 90][selected];
+      rotate();
+    }
+    if (selected) orient();
+    const assist = button("Mejorar portada", () => {
+      const face = faces[selected];
       coverAssistant({
         book,
+        face,
+        title: assist.textContent,
         button,
         t,
         dlg,
         invoke,
         apply(value) {
-          previous = book.photos.front;
-          book.photos.front = value;
-          yaw = 0;
-          pitch = 0;
-          rotate();
-          undo.hidden = false;
+          previous.set(face, book.photos[face]);
+          book.photos[face] = value;
+          orient();
           refresh();
         },
-      }),
-    );
-    let previous;
+      });
+    });
     const undo = button("Deshacer cambio", () => {
-      if (previous) book.photos.front = previous;
-      else delete book.photos.front;
-      previous = undefined;
-      undo.hidden = true;
+      const face = faces[selected];
+      const photo = previous.get(face);
+      if (photo) book.photos[face] = photo;
+      else delete book.photos[face];
+      previous.delete(face);
       refresh();
     });
-    undo.hidden = true;
     const help = el("div", "ph-row ph-cover-tools");
     const warning = el("span", "ph-quality");
     warning.setAttribute("role", "status");
     help.append(assist, undo, warning);
     let inspected;
     function refresh() {
-      help.hidden = faces[selected] !== "front";
-      const photo = book.photos.front;
+      const current = faces[selected];
+      const photo = book.photos[current];
+      help.hidden = current !== "front" && !photo;
+      assist.textContent = t(
+        [
+          "Mejorar portada",
+          "Mejorar lomo",
+          "Mejorar canto",
+          "Mejorar contraportada",
+          "Mejorar cara superior",
+          "Mejorar cara inferior",
+        ][selected],
+      );
+      undo.hidden = !previous.has(current);
       if (inspected !== photo) {
         inspected = photo;
         warning.textContent = "";
@@ -689,9 +708,7 @@ export async function physicalShelf(
       tabs.append(
         button(labels[i], () => {
           selected = i;
-          yaw = [0, 90, -90, 180, 0, 0][i];
-          pitch = [0, 0, 0, 0, -90, 90][i];
-          rotate();
+          orient();
           refresh();
         }),
       );
@@ -702,7 +719,7 @@ export async function physicalShelf(
         camera,
         (image) => {
           crop(image, face, (value) => {
-            if (face === "front") undo.hidden = true;
+            previous.delete(face);
             book.photos[face] = value;
             if (face === "spine" && !book.photos.front)
               check.checked = book.spine = true;
@@ -717,7 +734,7 @@ export async function physicalShelf(
       button("Cámara", () => pick(true)),
       button("Elegir foto", () => pick(false)),
       button("Quitar foto", () => {
-        if (selected === 0) undo.hidden = true;
+        previous.delete(faces[selected]);
         delete book.photos[faces[selected]];
         refresh();
       }),

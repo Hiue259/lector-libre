@@ -822,6 +822,25 @@ dialog.ph-assist {
 .ph-quality:empty {
   display: none;
 }
+.ph-assist .ph-strength {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 4em;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+  font-size: 14px;
+}
+.ph-assist .ph-strength input[type="range"] {
+  min-width: 0;
+  width: 100%;
+  height: 44px;
+  padding: 0;
+  accent-color: var(--accent);
+}
+.ph-strength output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
 .ph-assist .ph-row {
   margin-top: 10px;
 }
@@ -843,8 +862,18 @@ dialog.ph-assist {
   flex-wrap: wrap;
   margin: 14px 0;
 }
+.ph-assist:is([data-face="top"], [data-face="bottom"]) .cover-gallery {
+  grid-template-columns: 1fr;
+}
+.ph-assist:is([data-face="top"], [data-face="bottom"]) canvas {
+  height: min(25vw, 150px);
+}
+.ph-assist:is([data-face="spine"], [data-face="edge"]) canvas {
+  height: min(45dvh, 420px);
+}
 .ph-view .ph-modes {
   display: flex;
+  flex-wrap: wrap;
   gap: 2px;
   background: var(--side);
   border-radius: 10px;
@@ -982,7 +1011,9 @@ dialog.ph.ph-focus {
 }
 @media (max-width: 600px) {
   .ph-view .ph-modes {
-    flex: 1 1 175px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex: 1 1 100%;
   }
   .ph-view select {
     flex: 1 1 86px;

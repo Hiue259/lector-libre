@@ -1,4 +1,4 @@
-# Portadas y estanterías · Prueba 4
+# Portadas y estanterías · Prueba 5
 
 ## Actualizar en Android
 
@@ -6,7 +6,15 @@
 2. Abre la APK ARM64 en el teléfono y elige **Actualizar**. Conserva la instalación anterior. Si Android rechaza la actualización, no desinstales ni borres datos.
 3. Abre **Lector Libre Escáner → Libros físicos**. Elige un libro. Con **Ampliar** puedes girarlo y revisar los detalles de cada cara.
 
-## Recuperar una portada
+## Mejorar las seis caras del libro
+
+Elige **Portada**, **Lomo**, **Canto**, **Contraportada**, **Superior** o **Inferior**. Si falta la foto, usa **Cámara** o **Elegir foto**. Ajusta las esquinas y pulsa **Usar foto**. La vista de lomos también admite los recortes del escaneo de una repisa.
+
+Pulsa el botón de mejora de esa cara. Desliza **Intensidad** entre 5 % y 100 % para comparar el resultado con el original. Las fotos oscuras empiezan en 50 % para conservar los fondos oscuros. Las demás empiezan en 85 %. Comprueba la letra pequeña, los colores y los códigos de barras. Usa **Usar mejora** para aplicar la vista previa.
+
+Cada cara tiene su propio **Deshacer cambio** mientras editas. Para conservar todas las correcciones, pulsa **Guardar libro**. Si quieres conservar también los originales, exporta el estante antes de editar. El procesamiento de las seis fotos funciona sin conexión.
+
+## Buscar una portada en internet
 
 Elige **Portada → Mejorar portada**. Si la foto está oscura o tiene poco detalle, aparece un aviso. Compara las dos imágenes. **Usar mejora** corrige la exposición y realza los bordes. Una foto muy movida o sin información puede requerir otra toma.
 
@@ -14,18 +22,18 @@ Elige **Portada → Mejorar portada**. Si la foto está oscura o tiene poco deta
 
 Usa **Buscar en internet** para consultar [Open Library](https://openlibrary.org/dev/docs/api/covers). Si hay un ISBN válido, la consulta utiliza solo ese dato. Bórralo en este panel para buscar por título y autor. Al buscar por texto, se priorizan las coincidencias de título y autor. Entre dos resultados equivalentes se muestra primero el que conserva más píxeles. El resultado puede corresponder a otra edición, idioma o editorial. Compara la imagen y el tamaño en píxeles antes de pulsar **Usar portada**. La disponibilidad y la resolución dependen del catálogo.
 
-**Deshacer cambio** recupera la versión inmediatamente anterior mientras editas. Pulsa **Guardar libro** para confirmar. La portada sustituye solo la cara frontal. Se conservan el lomo, la contraportada, los cantos y tu avance de lectura. Exporta antes de guardar si quieres conservar una copia permanente del original.
+La búsqueda en internet solo está disponible para la portada. Elegir una edición del catálogo conserva las otras cinco caras y el avance de lectura.
 
 ## Personalizar la estantería
 
-- **Mixta** respeta la posición guardada para cada libro. **Portadas** y **Lomos** cambian cómo se ve la colección sin modificar las fichas. Si falta la foto de esa cara, aparece el título.
-- **Compacto**, **Normal** y **Grande** cambian el tamaño. La aplicación recuerda el tamaño y la vista en este dispositivo.
+- **Mixta** respeta la posición guardada para cada libro. **Portadas**, **Lomos** y **Contraportadas** cambian cómo se ve la colección sin modificar las fichas. Toca el lomo o la contraportada en la estantería para abrir esa cara en el editor. Si falta la foto, aparece el título.
+- **Compacto**, **Normal** y **Grande** cambian el tamaño. La aplicación recuerda el tamaño, la vista y si ocultaste los adornos en este dispositivo.
 - **Solo estante** oculta los controles principales. **Ver controles** los recupera. **Ocultar adornos** despeja los libros sin borrar la decoración.
 - En el contador, el primer número corresponde a los libros que cumplen los filtros y el segundo al total del perfil.
 
 ## Límites de la prueba
 
-La foto se procesa localmente. Solo se consulta el catálogo al pulsar el botón de búsqueda. El reconocimiento de letras usa el modelo de Tesseract. En **Luz y nitidez**, una red neuronal local estima cuánto ajustar el brillo de cada píxel a partir de sus ocho vecinos. El ajuste tiene un límite de 32 niveles antes de corregir la exposición. Funciona sin conexión y sin Ollama. Compara las letras pequeñas antes de guardar. Puede suavizar detalles o acentuar bordes y no recupera información perdida por completo. Las portadas se guardan como JPEG de hasta 1000 × 1500 píxeles, sin ampliar un archivo de menor resolución.
+La foto se procesa localmente. Solo se consulta el catálogo al pulsar el botón de búsqueda. El reconocimiento de letras usa el modelo de Tesseract. En **Luz y nitidez con IA**, una red neuronal local estima cuánto ajustar el brillo de cada píxel a partir de sus ocho vecinos. El ajuste tiene un límite de 32 niveles antes de corregir la exposición. Funciona sin conexión y sin Ollama. Compara las letras pequeñas antes de guardar. Puede suavizar detalles o acentuar bordes y no recupera información perdida por completo. Las portadas se guardan como JPEG de hasta 1000 × 1500 píxeles, sin ampliar un archivo de menor resolución.
 
 La demostración HTML y las aplicaciones nativas guardan sus colecciones por separado. La compilación para Windows es portátil y sin firma de distribución. La APK usa firma de desarrollo.
 

@@ -122,6 +122,51 @@ try {
     await click("Girar foto");
     await click("Usar foto");
   }
+  await page.setViewportSize({ width: 320, height: 760 });
+  const snapshot = () =>
+    page
+      .locator(".ph-face")
+      .evaluateAll((nodes) => nodes.map((n) => n.style.backgroundImage));
+  const before = await snapshot();
+  const tabs = page.locator(".ph-tabs button");
+  for (const i of [1, 2, 3, 4, 5]) {
+    await tabs.nth(i).click();
+    await page.locator(".ph-cover-tools button").first().click();
+    const panel = page.locator(".ph-assist");
+    await panel.locator("canvas").nth(1).waitFor();
+    assert.equal(await panel.locator(".cover-fields").count(), 0);
+    const strength = panel.getByRole("slider");
+    const preview = () =>
+      panel
+        .locator("canvas")
+        .nth(1)
+        .evaluate((c) => c.toDataURL());
+    const initial = await preview();
+    await strength.press("End");
+    assert.equal(await strength.inputValue(), "100");
+    assert.notEqual(await preview(), initial);
+    await strength.press("Home");
+    assert.equal(await strength.inputValue(), "5");
+    await strength.press("End");
+    assert.ok(await panel.evaluate((n) => n.scrollWidth <= n.clientWidth + 1));
+    if (process.env.PH_SHOTS && [1, 3, 4].includes(i))
+      await page.screenshot({
+        path: process.env.PH_SHOTS + "/face-" + i + ".png",
+      });
+    const prev = await snapshot();
+    await click("Usar mejora");
+    const next = await snapshot();
+    assert.notEqual(next[i], prev[i]);
+    assert.deepEqual(
+      next.filter((_, j) => i !== j),
+      prev.filter((_, j) => i !== j),
+    );
+  }
+  await tabs.nth(1).click();
+  await click("Deshacer cambio");
+  const saved = await snapshot();
+  assert.equal(saved[1], before[1]);
+  assert.notEqual(saved[3], before[3]);
   await page.locator(".ph-check input").check();
   for (const width of [1440, 1024, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 800 });
@@ -137,11 +182,30 @@ try {
   }
   await click("Guardar libro");
   await page.locator(".ph-item.narrow").waitFor();
+  await click("Contraportadas");
+  await click("Ocultar adornos");
+  if (process.env.PH_SHOTS)
+    await page
+      .locator(".ph-view")
+      .screenshot({ path: process.env.PH_SHOTS + "/modes.png" });
   await page.reload();
   await page.locator("[data-mobile-menu]").click();
   await open();
   await page.locator(".ph-shelf").waitFor();
   assert.equal(await page.locator(".ph-object").count(), 3);
+  await page.locator('.ph-shelf.ph-tidy [data-face="back"]').waitFor();
+  assert.equal(
+    await page
+      .locator(".ph-item .ph-cover")
+      .evaluate((n) => n.style.backgroundImage),
+    saved[3],
+  );
+  await page.locator(".ph-item").click();
+  assert.equal(await tabs.nth(3).getAttribute("aria-pressed"), "true");
+  assert.deepEqual(await snapshot(), saved);
+  await click("Guardar libro");
+  await click("Mixta");
+  await click("Ver adornos");
   await click("Decorar");
   await click("Planta 2");
   await click("Quitar adorno");
