@@ -1,3 +1,5 @@
+import { topicHints } from "./core/phrase-topics.mjs";
+import { findPassages, phraseHints } from "./core/phrase-search.mjs";
 import { chapterAssistant } from "./reading-room.mjs";
 import { physicalShelf } from "./physical.mjs";
 import { createVerticalReader } from "./vertical-reader.mjs";
@@ -178,6 +180,7 @@ let seriesDetection = "";
 let selectionMode = false,
   selectedBooks = new Set(),
   visibleBooks = [];
+let ideaSearch = null;
 let readerPanel = "",
   readerQuery = "",
   readerResults = [],
@@ -230,6 +233,7 @@ setInterval(() => {
 }, 60000);
 function releaseBook(force = false) {
   if (!parsed || (!force && queue?.bookId === current)) return;
+  ideaSearch = null;
   const previous = parsed;
   parsed = null;
   current = null;
@@ -1054,7 +1058,7 @@ function scanDocuments() {
     },
   });
 }
-async function openBook(id) {
+async function openBook(id, phrase = "") {
   if (busy) return;
   const openStarted = performance.now();
   captureReading();
@@ -1119,6 +1123,11 @@ async function openBook(id) {
       parsed.chapters.length === 1
     )
       parsed.hasText = !!parsed.chapters[0].text.trim();
+    if (phrase) {
+      readerQuery = phrase;
+      readerPanel = "search";
+      readerResultLimit = 100;
+    }
     route = "reader";
     shell();
     diagnostic(
@@ -2198,8 +2207,35 @@ async function renderReaderPanel() {
     query = readerQuery,
     limit = readerResultLimit + 1,
     run = ++searchGeneration;
+  const idea = ideaSearch;
   let results = [];
-  if (readerPanel === "search" && query.trim()) {
+  if (idea && readerPanel === "search") {
+    if (!idea.busy) {
+      const visit = (chapter, index) => {
+        if (
+          run !== searchGeneration ||
+          parsed !== bookDocument ||
+          readerPanel !== "search"
+        )
+          return false;
+        results.push(...findPassages(chapter, index, query, idea.hints));
+        results.sort((a, b) => b.score - a.score);
+        if (results.length > 50) results.length = 50;
+        return true;
+      };
+      if (bookDocument.visitChapters)
+        await bookDocument.visitChapters(visit).catch(() => {
+          idea.status = "No se pudieron revisar todos los capítulos.";
+        });
+      else bookDocument.chapters.every(visit);
+      if (
+        run !== searchGeneration ||
+        parsed !== bookDocument ||
+        readerPanel !== "search"
+      )
+        return;
+    }
+  } else if (readerPanel === "search" && query.trim()) {
     if (bookDocument.visitChapters) {
       await bookDocument
         .visitChapters((chapter, index) => {
@@ -2236,6 +2272,8 @@ async function renderReaderPanel() {
     query: readerQuery,
     results: readerResults,
     more: results.length > readerResultLimit,
+    ideaStatus: idea?.status,
+    ideaBusy: idea?.busy,
   });
   ui(panel);
   if (focused) {
@@ -2579,6 +2617,38 @@ async function handleExtraAction(button) {
         invoke,
       );
       break;
+    case "idea-search": {
+      if (!readerQuery.trim()) {
+        root.querySelector("#reader-search")?.focus();
+        break;
+      }
+      clearTimeout(readerSearchTimer);
+      const job = (ideaSearch = {
+        busy: true,
+        hints: [],
+        status: "Buscando ideas relacionadas…",
+      });
+      renderReaderPanel();
+      try {
+        job.hints = await phraseHints(readerQuery, invoke);
+      } catch {}
+      if (ideaSearch !== job) break;
+      job.busy = false;
+      if (job.hints.length) job.status = "Pasajes relacionados con tu idea.";
+      else {
+        job.hints = topicHints(readerQuery);
+        job.status = job.hints.length
+          ? "Búsqueda temática sin conexión."
+          : "Sin sugerencias de IA. Mostrando palabras cercanas.";
+      }
+      if (readerPanel === "search" && route === "reader")
+        await renderReaderPanel();
+      break;
+    }
+    case "literal-search":
+      ideaSearch = null;
+      renderReaderPanel();
+      break;
     case "book-search":
       readerPanel = readerPanel === "search" ? "" : "search";
       renderReaderPanel();
@@ -2745,6 +2815,17 @@ document.addEventListener("keydown", async (event) => {
     notify(String(error), true);
   }
 });
+function openPhysical(id) {
+  return physicalShelf(
+    root,
+    t,
+    android ? () => invoke("select_cover") : null,
+    library.books,
+    openBook,
+    invoke,
+    id,
+  );
+}
 async function editMetadata(id) {
   const book = library.books.find((b) => b.id === id);
   if (!book) return;
@@ -2757,6 +2838,7 @@ async function editMetadata(id) {
       (g) => g.name,
     ),
     onCover: () => invoke("select_cover"),
+    onPhysical: () => openPhysical(id),
     localize: ui,
     onError: (e) => notify(String(e), true),
     onSave: async (patch) => {
@@ -2896,14 +2978,7 @@ root.addEventListener("click", async (event) => {
         await invoke("mobile_speech", { command: { action: "voiceSettings" } });
         break;
       case "physical-books":
-        await physicalShelf(
-          root,
-          t,
-          android ? () => invoke("select_cover") : null,
-          library.books,
-          openBook,
-          invoke,
-        );
+        await openPhysical();
         break;
       case "import":
         if (android) scanDocuments();
@@ -3057,6 +3132,7 @@ root.addEventListener("input", (event) => {
     if (choose) choose.disabled = busy || !folderSource.trim();
   }
   if (event.target.id === "reader-search") {
+    ideaSearch = null;
     readerQuery = event.target.value;
     readerResultLimit = 100;
     searchGeneration++;

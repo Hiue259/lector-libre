@@ -158,16 +158,18 @@ export function bookTools({
         ),
       );
   }
+  const metadata = {};
   for (const [key, label] of [
     ["genre", "Género"],
     ["series", "Saga"],
+    ["seriesIndex", "Número en la saga (opcional)"],
     ["room", "Habitación"],
     ["caseName", "Mueble"],
     ["shelf", "Repisa"],
     ["loan", "Prestado a"],
     ["due", "Devolución"],
   ])
-    field(
+    metadata[key] = field(
       info,
       t(label),
       m[key],
@@ -175,31 +177,77 @@ export function bookTools({
       key === "due" ? "date" : "text",
       ["room", "caseName", "shelf"].includes(key) ? 64 : 100,
     );
+  metadata.seriesIndex.type = "number";
+  metadata.seriesIndex.min = "0";
+  metadata.seriesIndex.step = "any";
   field(info, t("Lista de deseos"), m.wish, (v) => (m.wish = v), "checkbox");
   field(info, t("Posición"), m.pose, (v) => (m.pose = v), [
     ["", t("Vertical")],
     ["tilt", t("Inclinado")],
     ["flat", t("Horizontal")],
   ]);
+  let bookSearch;
   if (digital.length) {
     const link = field(
       info,
       t("Edición digital"),
       m.link,
-      (v) => (m.link = v),
+      (v) => {
+        m.link = v;
+        connect();
+      },
       [
         ["", t("Sin vincular")],
         ...digital.map((b) => [b.id, b.title + " · " + b.author]),
       ],
     );
-    info.append(
-      button("Abrir edición digital", () => {
-        if (link.value && confirm(t("¿Abrir sin guardar los cambios?"))) {
-          dlg.close();
-          openDigital(link.value);
-        }
-      }),
+    const open = button("Guardar y abrir edición digital", () =>
+      openDigital(m.link),
     );
+    const search = button("Guardar y buscar cita en el digital", () => {
+      const text =
+        quotes.value.slice(quotes.selectionStart, quotes.selectionEnd).trim() ||
+        quotes.value.trim().split(/\n/).at(-1);
+      if (!text) {
+        journal.open = true;
+        quotes.focus();
+        return;
+      }
+      openDigital(m.link, text.slice(0, 500));
+    });
+    const note = el(
+      "p",
+      "ph-note",
+      t("Selecciona una frase en Citas o se buscará la última línea."),
+    );
+    form.append(open);
+    function connect() {
+      const d = digital.find((b) => b.id === m.link);
+      open.hidden = search.hidden = note.hidden = !d;
+      if (!d) return;
+      const fill = (k, v) => {
+        if (v && !m[k]) metadata[k].value = m[k] = v.slice(0, 100);
+      };
+      fill("genre", d.genres?.[0]);
+      fill("series", d.series);
+      if (
+        d.series &&
+        matchKey(d.series) === matchKey(m.series) &&
+        d.seriesIndex != null
+      )
+        fill("seriesIndex", String(d.seriesIndex));
+      if (!book.title)
+        form.elements.title.value = book.title = d.title.slice(0, 150);
+      if (!book.author)
+        form.elements.author.value = book.author = (d.author || "").slice(
+          0,
+          120,
+        );
+      refresh();
+    }
+    connect();
+    info.open = !!m.link;
+    bookSearch = { search, note };
   }
   const journal = fold(form, t("Diario y citas"));
   field(
@@ -219,6 +267,7 @@ export function bookTools({
     "area",
     20000,
   );
+  if (bookSearch) journal.append(bookSearch.note, bookSearch.search);
   const session = fold(form, t("Sesión de lectura")),
     note = el("p", "ph-note");
   let started = 0,

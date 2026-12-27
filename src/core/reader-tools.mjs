@@ -38,7 +38,7 @@ function foldedText(text) {
   return { value, starts, ends };
 }
 
-function chapterText(chapter) {
+export function chapterText(chapter, boundaries) {
   if (typeof chapter.html === "string") {
     if (typeof DOMParser === "undefined")
       throw new Error("Los capítulos HTML requieren el lector del navegador.");
@@ -46,6 +46,19 @@ function chapterText(chapter) {
     const doc = new DOMParser().parseFromString("", "text/html");
     const prose = doc.createElement("article");
     prose.innerHTML = chapter.html;
+    if (boundaries) {
+      let offset = 0;
+      const walker = doc.createTreeWalker(prose, 5);
+      let node;
+      while ((node = walker.nextNode())) {
+        if (node.nodeType === 3) offset += node.data.length;
+        else if (
+          /^(P|DIV|H[1-6]|BR|LI|BLOCKQUOTE|TR|SECTION)$/.test(node.tagName) &&
+          offset > 0
+        )
+          boundaries.add(offset);
+      }
+    }
     return prose.textContent ?? "";
   }
   return String(chapter.text ?? "");

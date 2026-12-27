@@ -21,6 +21,7 @@ export function details(raw) {
     due: 10,
     genre: 100,
     series: 100,
+    seriesIndex: 24,
     link: 150,
     review: 3000,
     diary: 20000,
@@ -34,6 +35,9 @@ export function details(raw) {
   }
   if (clean.isbn && !isbn13(clean.isbn)) throw Error("ISBN");
   if (!["", "tilt", "flat"].includes(clean.pose)) throw Error("posture");
+  if (!clean.series) clean.seriesIndex = "";
+  if (clean.seriesIndex && !/^\d+(?:\.\d+)?$/.test(clean.seriesIndex))
+    throw Error("seriesIndex");
   clean.wish = raw.wish === true;
   clean.rating = number(raw.rating ?? 0, 5);
   if (!Array.isArray(raw.log ?? []) || (raw.log?.length ?? 0) > 10000)

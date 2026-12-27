@@ -14,12 +14,14 @@ export function readerPanelMarkup({
   query,
   results,
   more,
+  ideaStatus = "",
+  ideaBusy = false,
 }) {
   if (!type) return "";
   const names = new Map(chapters.map((chapter) => [chapter.id, chapter.title]));
   return `<div class="reader-panel-heading"><h3>${type === "search" ? "Buscar en el libro" : "Notas y marcadores"}</h3><button data-action="close-reader-panel" aria-label="Cerrar panel">×</button></div>${
     type === "search"
-      ? `<label class="reader-search-label">Buscar una palabra o frase<input id="reader-search" value="${esc(query)}" autocomplete="off"></label><div class="reader-results">${!query.trim() ? `<p class="quiet">Los resultados aparecen mientras escribes.</p>` : results.length ? results.map((result, index) => `<button data-search-result="${index}"><strong data-content>${esc(names.get(result.chapter))}</strong><span data-content>${esc(result.context)}</span></button>`).join("") : `<p>No se encontraron coincidencias.</p>`}${more ? `<button data-action="more-search-results">Mostrar más resultados</button>` : ""}</div>`
+      ? `<label class="reader-search-label">Buscar una palabra o frase<input id="reader-search" value="${esc(query)}" autocomplete="off"></label><div class="button-row"><button data-action="idea-search" ${ideaBusy ? "disabled" : ""}>Buscar por idea</button>${ideaStatus ? '<button data-action="literal-search">Búsqueda literal</button>' : ""}</div><p class="quiet" role="status">${esc(ideaStatus || "Buscar por idea consulta la IA local solo con lo que escribes.")}</p><div class="reader-results">${ideaBusy ? "" : !query.trim() ? `<p class="quiet">Los resultados aparecen mientras escribes.</p>` : results.length ? results.map((result, index) => `<button data-search-result="${index}"><strong data-content>${esc(names.get(result.chapter))}</strong><span data-content>${esc(result.context)}</span></button>`).join("") : `<p>No se encontraron coincidencias.</p>`}${more ? `<button data-action="more-search-results">Mostrar más resultados</button>` : ""}</div>`
       : `<p class="quiet">Selecciona un fragmento para subrayarlo o añadir una nota.</p><div class="button-row"><button data-action="add-bookmark">Guardar marcador</button><button data-action="add-highlight">Subrayar</button><button data-action="add-note">Añadir nota</button></div><div class="reader-results">${
           visibleAnnotations(book)
             .map(

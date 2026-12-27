@@ -49,13 +49,14 @@ export function metadataDialog({
   collectionNames,
   onSave,
   onCover,
+  onPhysical,
   localize,
   onError,
 }) {
   let cover = book.cover;
   const dialog = modal(
     root,
-    `<form method="dialog"><h2>Editar libro</h2><div class="cover-editor"><div id="cover-preview" data-content>${previewCover ? `<img src="${esc(previewCover)}" alt="">` : ""}</div><div><button type="button" data-cover="choose">Cambiar portada</button><button type="button" data-cover="remove">Quitar portada</button><small>La imagen se usa también para el lomo.</small></div></div><label>Título<input name="title" value="${esc(book.title)}" required></label><label>Autor<input name="author" value="${esc(book.author)}"></label><label>Géneros, separados por comas<input name="genres" value="${esc(book.genres.join(", "))}"></label><small class="metadata-hint">El primer género determina la estantería. Los demás se conservan para buscar.</small><div class="series-fields"><label>Saga<input name="series" list="series-names" value="${esc(book.series || "")}" autocomplete="off"><datalist id="series-names">${seriesNames.map((name) => `<option value="${esc(name)}"></option>`).join("")}</datalist></label><label>Número en la saga (opcional)<input name="seriesIndex" type="number" min="0" step="any" value="${book.seriesIndex ?? ""}"></label></div><label>Colecciones, separadas por comas<input name="collections" list="collection-names" value="${esc((book.collections ?? []).join(", "))}"><datalist id="collection-names">${collectionNames.map((name) => `<option value="${esc(name)}"></option>`).join("")}</datalist></label><div class="button-row"><button value="cancel" formnovalidate>Cancelar</button><button class="primary" value="save">Guardar cambios</button></div></form>`,
+    `<form method="dialog"><h2>Editar libro</h2><div class="cover-editor"><div id="cover-preview" data-content>${previewCover ? `<img src="${esc(previewCover)}" alt="">` : ""}</div><div><button type="button" data-cover="choose">Cambiar portada</button><button type="button" data-cover="remove">Quitar portada</button><small>La imagen se usa también para el lomo.</small></div></div><label>Título<input name="title" value="${esc(book.title)}" required></label><label>Autor<input name="author" value="${esc(book.author)}"></label><label>Géneros, separados por comas<input name="genres" value="${esc(book.genres.join(", "))}"></label><small class="metadata-hint">El primer género determina la estantería. Los demás se conservan para buscar.</small><div class="series-fields"><label>Saga<input name="series" list="series-names" value="${esc(book.series || "")}" autocomplete="off"><datalist id="series-names">${seriesNames.map((name) => `<option value="${esc(name)}"></option>`).join("")}</datalist></label><label>Número en la saga (opcional)<input name="seriesIndex" type="number" min="0" step="any" value="${book.seriesIndex ?? ""}"></label></div><label>Colecciones, separadas por comas<input name="collections" list="collection-names" value="${esc((book.collections ?? []).join(", "))}"><datalist id="collection-names">${collectionNames.map((name) => `<option value="${esc(name)}"></option>`).join("")}</datalist></label><div class="button-row"><button value="cancel" formnovalidate>Cancelar</button><button class="primary" value="save">Guardar cambios</button>${onPhysical ? '<button value="physical">Guardar y ver ejemplar físico</button>' : ""}</div></form>`,
     localize,
   );
   dialog.addEventListener("click", async (event) => {
@@ -80,7 +81,7 @@ export function metadataDialog({
   });
   dialog.addEventListener("close", async () => {
     try {
-      if (dialog.returnValue === "save") {
+      if (["save", "physical"].includes(dialog.returnValue)) {
         const form = dialog.querySelector("form");
         const read = (name) => form.elements.namedItem(name).value;
         const patch = {
@@ -98,6 +99,7 @@ export function metadataDialog({
           patch.collections = values(read("collections"));
         if (cover !== book.cover) patch.cover = cover;
         await onSave(patch);
+        if (dialog.returnValue === "physical") await onPhysical();
       }
     } catch (error) {
       onError(error);

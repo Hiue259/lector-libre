@@ -1090,3 +1090,32 @@ dialog.ph.ph-focus {
 .ph-destination select {
   min-height: 44px;
 }
+.ph-facets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 16px;
+}
+.ph-facets label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.ph-linked {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  right: 1px;
+  background: var(--accent);
+  color: var(--accent-ink, white);
+  border: 1px solid var(--panel);
+  border-radius: 50%;
+  width: 21px;
+  height: 21px;
+  line-height: 19px;
+  font-size: 15px;
+}
+.ph-form button[hidden],
+.ph-form p[hidden] {
+  display: none;
+}

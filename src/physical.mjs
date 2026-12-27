@@ -57,6 +57,7 @@ export async function physicalShelf(
   digital = [],
   openDigital = null,
   invoke = null,
+  editionId = null,
 ) {
   const dlg = el("dialog", "ph"),
     q = (s) => dlg.querySelector(s);
@@ -160,6 +161,7 @@ export async function physicalShelf(
       if (style) decor = style;
       books = next;
       show();
+      return true;
     } catch (e) {
       message(
         e.message === "conflict"
@@ -339,6 +341,47 @@ export async function physicalShelf(
     });
     search.type = "search";
     locationFilters(filter, books, location, t, applyFilters);
+    let category = "",
+      choice = "";
+    const facets = el("div", "ph-facets");
+    field(
+      facets,
+      t("Agrupar por"),
+      "",
+      (value) => {
+        category = value;
+        choice = "";
+        const values = books.map(facet).filter(Boolean);
+        choices.replaceChildren(new Option(t("Todos"), ""));
+        for (const name of [...new Set(values)].sort((a, b) =>
+          a.localeCompare(b),
+        ))
+          choices.add(new Option(name, name));
+        choices.disabled = !category;
+        applyFilters();
+      },
+      [
+        ["", t("Todos")],
+        ["author", t("Autor")],
+        ["series", t("Saga")],
+        ["genre", t("Género")],
+      ],
+    );
+    function facet(b) {
+      return category === "author" ? b.author : b.meta?.[category];
+    }
+    const choices = field(
+      facets,
+      t("Grupo"),
+      "",
+      (value) => {
+        choice = value;
+        applyFilters();
+      },
+      [["", t("Todos")]],
+    );
+    choices.disabled = true;
+    const available = new Set(digital.map((b) => b.id));
     field(
       filter,
       t("Vista"),
@@ -349,6 +392,7 @@ export async function physicalShelf(
       },
       [
         ["", t("Todos")],
+        ["linked", t("Con edición digital")],
         ["loan", t("Préstamos")],
         ["wish", t("Lista de deseos")],
         ["unfinished", t("Por leer")],
@@ -387,16 +431,19 @@ export async function physicalShelf(
           Object.entries(location).some(
             ([key, value]) => value && m[key] !== value,
           ) ||
-          (condition === "unfinished"
-            ? !!b.total && b.page === b.total
-            : !!condition && !m[condition]);
+          (choice && facet(b) !== choice) ||
+          (condition === "linked"
+            ? !available.has(m.link)
+            : condition === "unfinished"
+              ? !!b.total && b.page === b.total
+              : !!condition && !m[condition]);
         if (!node.hidden) count++;
       });
       empty.hidden = !!count || !books.length;
       organizeButton.disabled = !count;
       showCount?.(count);
     }
-    if (books.length) dlg.append(filter, empty);
+    if (books.length) dlg.append(filter, facets, empty);
     function eligible() {
       const nodes = shelf.querySelectorAll(".ph-item");
       return books
@@ -532,6 +579,15 @@ export async function physicalShelf(
       if (b.meta?.loan || b.meta?.wish)
         n.append(el("small", "ph-tag", b.meta.loan ? "↗" : "♡"));
 
+      if (available.has(b.meta?.link)) {
+        const badge = el("span", "ph-linked", "↗");
+        badge.title = t("Con edición digital");
+        n.append(badge);
+        n.setAttribute(
+          "aria-label",
+          n.getAttribute("aria-label") + " · " + badge.title,
+        );
+      }
       const cover = el("span", "ph-cover");
       cover.style.backgroundColor = colors[b.id.charCodeAt(0) % colors.length];
 
@@ -565,7 +621,7 @@ export async function physicalShelf(
     next.splice(to, 0, ...next.splice(from, 1));
     return commit(next);
   }
-  function edit(index = -1, initialFace = "front") {
+  function edit(index = -1, initialFace = "front", edition = null) {
     const book =
       index < 0
         ? {
@@ -584,6 +640,11 @@ export async function physicalShelf(
         ...(index < 0 ? location : {}),
       });
     const initial = JSON.stringify(book);
+    if (edition) {
+      book.meta.link = edition.id;
+      if (!book.title) book.title = edition.title.slice(0, 150);
+      if (!book.author) book.author = (edition.author || "").slice(0, 120);
+    }
     const leave = () => {
       if (
         (JSON.stringify(book) === initial && !session.pending()) ||
@@ -791,7 +852,12 @@ export async function physicalShelf(
       t,
       pick: pickImage,
       digital,
-      openDigital,
+      openDigital: async (id, phrase) => {
+        if (await saveTo(index)) {
+          dlg.close();
+          await openDigital(id, phrase);
+        }
+      },
       dlg,
       message,
       refresh,
@@ -827,7 +893,7 @@ export async function physicalShelf(
       const next = [...books];
       if (index >= 0) next.splice(index, 1);
       next.splice(target < 0 ? next.length : target, 0, book);
-      commit(next);
+      return commit(next);
     }
     if (index >= 0) {
       const row = el("div", "ph-row");
@@ -858,8 +924,40 @@ export async function physicalShelf(
     db = await openShelf();
     books = await db.read();
     decor = await db.readStyle();
-    if (dlg.open) show();
-    else db.close();
+    if (!dlg.open) {
+      db.close();
+      return;
+    }
+    const source = digital.find((d) => d.id === editionId);
+    if (!source) {
+      show();
+      return;
+    }
+    const linked = books.findIndex((b) => b.meta?.link === source.id);
+    if (linked >= 0) {
+      edit(linked);
+      return;
+    }
+    const matches = books
+      .map((book, index) => ({ book, index }))
+      .filter(
+        ({ book }) =>
+          !book.meta?.link &&
+          matchKey(book.title) === matchKey(source.title) &&
+          (!source.author ||
+            !book.author ||
+            matchKey(source.author) === matchKey(book.author)),
+      );
+    if (
+      matches.length === 1 &&
+      confirm(
+        t("¿Vincular el ejemplar físico existente?") +
+          " " +
+          matches[0].book.title,
+      )
+    )
+      edit(matches[0].index, "front", source);
+    else edit(-1, "front", source);
   } catch {
     message("No se pudo abrir el almacenamiento local.");
   }

@@ -55,9 +55,18 @@ export function arrange(books, selected, changes, order) {
         : b,
     );
   if (order)
-    moved.sort(
-      (a, b) => compare(a[order], b[order]) || compare(a.title, b.title),
-    );
+    moved.sort((a, b) => {
+      const value = (b) =>
+        ["series", "genre"].includes(order) ? b.meta?.[order] : b[order];
+      const volume = (b) =>
+        b.meta?.seriesIndex ? Number(b.meta.seriesIndex) : Infinity;
+      return (
+        Number(!value(a)) - Number(!value(b)) ||
+        compare(value(a) || "", value(b) || "") ||
+        (order === "series" && volume(a) - volume(b)) ||
+        compare(a.title, b.title)
+      );
+    });
   // Filtered out books retain their exact slots.
   let index = 0;
   return books.map((b) => (selected.has(b.id) ? moved[index++] : b));
@@ -158,6 +167,8 @@ export function organize({
       ["", t("Orden actual")],
       ["title", t("Título")],
       ["author", t("Autor")],
+      ["series", t("Saga y número")],
+      ["genre", t("Género")],
     ],
   );
   tools.append(all, count);

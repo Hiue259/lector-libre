@@ -1,4 +1,64 @@
 export const shelfLanguages = [
+  [
+    "Búsqueda temática sin conexión.",
+    "Offline topic search.",
+    "Busca temática offline.",
+  ],
+  ["Agrupar por", "Group by", "Agrupar por"],
+  ["Grupo", "Group", "Grupo"],
+  ["Con edición digital", "With digital edition", "Com edição digital"],
+  [
+    "Guardar y ver ejemplar físico",
+    "Save and view physical copy",
+    "Salvar e ver exemplar físico",
+  ],
+  [
+    "Guardar y abrir edición digital",
+    "Save and open digital edition",
+    "Salvar e abrir edição digital",
+  ],
+  [
+    "Guardar y buscar cita en el digital",
+    "Save and find quote in digital edition",
+    "Salvar e buscar citação na edição digital",
+  ],
+  [
+    "Selecciona una frase en Citas o se buscará la última línea.",
+    "Select a passage in Quotes or the last line will be used.",
+    "Selecione uma frase em Citações ou será usada a última linha.",
+  ],
+  [
+    "¿Vincular el ejemplar físico existente?",
+    "Link the existing physical copy?",
+    "Vincular o exemplar físico existente?",
+  ],
+  ["Buscar por idea", "Search by idea", "Buscar por ideia"],
+  ["Búsqueda literal", "Exact search", "Busca literal"],
+  [
+    "Buscar por idea consulta la IA local solo con lo que escribes.",
+    "Only your query is sent to the local AI when searching by idea.",
+    "Somente sua consulta é enviada à IA local ao buscar por ideia.",
+  ],
+  [
+    "Buscando ideas relacionadas…",
+    "Looking for related ideas…",
+    "Buscando ideias relacionadas…",
+  ],
+  [
+    "Pasajes relacionados con tu idea.",
+    "Passages related to your idea.",
+    "Trechos relacionados à sua ideia.",
+  ],
+  [
+    "Sin sugerencias de IA. Mostrando palabras cercanas.",
+    "No AI suggestions. Showing nearby words.",
+    "Sem sugestões da IA. Mostrando palavras próximas.",
+  ],
+  [
+    "No se pudieron revisar todos los capítulos.",
+    "Some chapters could not be searched.",
+    "Não foi possível pesquisar todos os capítulos.",
+  ],
   ["Organizar libros", "Organize books", "Organizar livros"],
   ["Seleccionar todos", "Select all", "Selecionar todos"],
   ["Quitar selección", "Deselect all", "Desmarcar todos"],

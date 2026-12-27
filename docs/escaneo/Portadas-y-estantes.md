@@ -1,10 +1,28 @@
-# Portadas y estanterías · Prueba 6
+# Libros físicos y digitales · Prueba 7
 
 ## Actualizar en Android
 
 1. En la prueba anterior, usa **Exportar estante** o **Copia cifrada** y guarda el archivo fuera de la aplicación. El ZIP de la biblioteca digital no incluye las fotos de los libros físicos.
 2. Abre la APK ARM64 en el teléfono y elige **Actualizar**. Conserva la instalación anterior. Si Android rechaza la actualización, no desinstales ni borres datos.
 3. Abre **Lector Libre Escáner → Libros físicos**. Elige un libro. Con **Ampliar** puedes girarlo y revisar los detalles de cada cara.
+
+## Vincular las dos ediciones
+
+- Desde la biblioteca digital, abre **••• → Guardar y ver ejemplar físico**. Esto guarda los cambios de la ficha digital. Si ya hay un vínculo en el estante general, se abre la ficha física. Si hay una coincidencia única por título y autor compatible, la aplicación pregunta si quieres vincularla. Si no, abre una ficha nueva. Revisa la edición y pulsa **Guardar libro** para conservarla.
+- Desde **Libros físicos**, entra en **Ficha, ubicación y préstamos → Edición digital**. Elige un libro que ya hayas importado. Se completan los datos vacíos de título, autor, género principal y saga, incluido el número cuando corresponde. Revisa esos campos si cambias la edición. La aplicación conserva las fotos y el avance por separado. Para desvincular, elige **Sin vincular** y guarda.
+- Para usar un perfil privado, ábrelo primero y vincula desde la ficha física. El acceso desde la biblioteca digital solo consulta el estante general. Si tienes varias copias enlazadas en el estante general, abre la primera.
+
+## Encontrar una cita
+
+1. En la ficha física vinculada, abre **Diario y citas**. Escribe o pega una frase en **Citas**. También puedes usar **Extraer cita** y revisar el reconocimiento de la foto.
+2. Selecciona la frase y pulsa **Guardar y buscar cita en el digital**. Si no seleccionas nada, se utiliza la última línea. Se toman hasta 500 caracteres. La aplicación guarda la ficha y abre la búsqueda literal del lector.
+3. Si recuerdas la idea pero no las palabras exactas, escribe una descripción breve y pulsa **Buscar por idea**. Prueba con *nostalgia* para encontrar pasajes sobre recuerdos. Toca un resultado para ir al texto. **Búsqueda literal** vuelve al modo habitual.
+
+La búsqueda recorre el libro digital abierto, incluso capítulos que no hayas leído. Puede mostrar adelantos. Solo encuentra texto extraíble. Los resultados por idea son aproximados y se muestran hasta 50 pasajes reales. Con Ollama activo en el mismo dispositivo, la consulta solicita palabras relacionadas a Qwen3 4B. Sin sugerencias del modelo, el lector usa ejemplos de 30 temas en español y coincidencias de palabras cercanas. No necesita conectarse a la PC para esta última opción.
+
+## Organizar por autor, saga o género
+
+En **Libros físicos**, elige **Agrupar por** y selecciona un **Grupo**. Usa **Vista → Con edición digital** para ver las fichas vinculadas disponibles. Para guardar el orden, pulsa **Organizar libros**, selecciona los ejemplares y elige **Saga y número**, **Autor**, **Género** o **Título**. En cada saga, los tomos con número aparecen primero. Puedes editar el número en la ficha física.
 
 ## Organizar libros desde el teléfono
 

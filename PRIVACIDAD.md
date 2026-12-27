@@ -31,3 +31,9 @@ La IA se solicita manualmente. Los fragmentos, preguntas y contexto de la conver
 La corrección de luz y nitidez y la lectura de texto de una foto funcionan en el dispositivo. Pulsar **Mejorar portada** abre una vista previa local. Solo al pulsar **Buscar en internet** se consulta Open Library. La búsqueda envía el ISBN si está indicado. En su ausencia usa el título y el autor escritos en el panel. Las imágenes se sirven desde Open Library y pueden redirigirse a Internet Archive. Estos servicios reciben los datos de conexión habituales, incluida la dirección IP. La aplicación no sube la foto ni la biblioteca.
 
 Una portada elegida se incorpora a la ficha al guardar el libro. Las copias del estante físico incluyen esa imagen. La vista de portadas, lomos o mixta y el tamaño se recuerdan en este dispositivo para todos los perfiles.
+
+## Ediciones vinculadas y búsqueda por idea
+
+El estante físico guarda el identificador de la edición digital. La copia del estante incluye este identificador y las citas. Para leer el libro en otro dispositivo, necesitas también la edición digital. El vínculo no copia los archivos ni sincroniza las posiciones de lectura.
+
+La búsqueda literal y el cálculo de coincidencias se realizan en el dispositivo. Al pulsar Buscar por idea se puede enviar a Ollama en el mismo dispositivo una instrucción con hasta 400 caracteres de la consulta, incluidos los que se hayan copiado desde una cita. El resto del libro no forma parte de esa petición. Si no hay respuesta útil, se utiliza el buscador temático integrado.
