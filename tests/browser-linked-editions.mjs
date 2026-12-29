@@ -330,15 +330,26 @@ try {
     await page
       .locator("#reader-panel")
       .screenshot({ path: process.env.PH_SHOTS + "/Pasaje.png" });
-  await page.locator("[data-search-result]").click();
+  await page.locator("[data-listen-result]").click();
+  await page.waitForFunction(() =>
+    window.calls.some(
+      (c) =>
+        c.command === "speech_command" &&
+        c.args.command.action === "speak" &&
+        c.args.command.text.startsWith("La ventana"),
+    ),
+  );
+  await page.locator('[data-action="pause-audio"]').click();
+  await page.locator('[data-action="follow-voice"]').click();
   await page.waitForFunction(
     () => document.querySelector("#chapter")?.value === "1",
   );
   await page.locator(".prose [data-search-hit]").first().waitFor();
   assert.match(
     await page.locator(".prose [data-search-hit]").first().innerText(),
-    /ventana/,
+    /La/,
   );
+  await page.locator('[data-action="stop-audio"]').click();
   for (const [fragment, status, count] of [
     [
       "La ventana se abri6 lentamente mientras las hojas caían sobre el jardín de la casa",
@@ -361,6 +372,13 @@ try {
     await ph.locator(".ph-item").click();
     await ph.getByText("Encontrar párrafo por foto", { exact: true }).click();
     assert.equal(await read.inputValue(), "");
+    const audioPage = ph.getByRole("button", { name: "Usar página del audio" });
+    const recorded = await page.evaluate(
+      () => window.saved.books[0].audioPosition.progress,
+    );
+    assert.ok(recorded > 0.5 && recorded <= 1);
+    if (await audioPage.isEnabled()) await audioPage.click();
+    assert.equal(await paper.inputValue(), String(Math.round(recorded * 400)));
     await read.fill("cabecera " + fragment + " pie");
     await read.evaluate((field) =>
       field.setSelectionRange(9, field.value.length - 4),

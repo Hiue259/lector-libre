@@ -410,7 +410,7 @@ export function markRead(library, id, { progress, locator }, now = Date.now()) {
 export function setAudioPosition(
   library,
   id,
-  { chapter, offset, voice, rate = 1 },
+  { chapter, offset, voice, rate = 1, progress },
 ) {
   const chapterId = text(chapter, "El capítulo");
   if (
@@ -424,7 +424,15 @@ export function setAudioPosition(
   const voiceId = text(voice, "La voz");
   return replace(library, id, (book) => ({
     ...book,
-    audioPosition: { chapter: chapterId, offset, voice: voiceId, rate },
+    audioPosition: {
+      chapter: chapterId,
+      offset,
+      voice: voiceId,
+      rate,
+      ...(Number.isFinite(progress) && progress >= 0 && progress <= 1
+        ? { progress }
+        : {}),
+    },
   }));
 }
 

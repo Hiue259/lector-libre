@@ -333,7 +333,7 @@ try {
   await canvas();
   assert.equal(
     await page.locator('[data-action="start-audio"]').isDisabled(),
-    true,
+    false,
   );
   assert.equal(
     await page
@@ -373,6 +373,21 @@ try {
       .locator(".pdf-page:has(.pdf-scan-hit)")
       .first()
       .screenshot({ path: process.env.PDF_SHOTS + "/Parrafo.png" });
+  passed.push(current);
+  current = "Scanned PDF starts at the first page";
+  await page.locator('[data-action="start-audio"]').click();
+  await page.waitForFunction(
+    () =>
+      window.calls.some(
+        (c) =>
+          c.command === "speech_command" &&
+          c.args.command.action === "speak" &&
+          c.args.command.text.startsWith("La luna"),
+      ),
+    null,
+    { timeout: 45000 },
+  );
+  await page.locator('[data-action="stop-audio"]').click();
   passed.push(current);
   current =
     "scanned PDF quote cards accept manually transcribed text without OCR";
@@ -423,13 +438,63 @@ try {
     null,
     { timeout: 35000 },
   );
+  const pageText = ph.getByLabel("Texto de la página");
+  await ph.getByRole("button", { name: "Escuchar foto" }).click();
+  await page.waitForFunction(() =>
+    window.calls.some(
+      (c) =>
+        c.command === "speech_command" &&
+        c.args.command.action === "speak" &&
+        c.args.command.chapter === "photo" &&
+        c.args.command.text.startsWith("La ventana"),
+    ),
+  );
+  await ph.getByRole("button", { name: "Detener", exact: true }).click();
+  await pageText.evaluate((field) =>
+    field.setSelectionRange(
+      field.value.indexOf("mientras"),
+      field.value.length,
+    ),
+  );
   await ph
     .getByRole("button", { name: "Guardar ficha y buscar párrafo" })
     .click();
   await page
     .getByText(/Coinciden todas las palabras/)
     .waitFor({ timeout: 45000 });
-  await page.locator("[data-search-result]").first().click();
+  if (process.env.AUDIO_SHOTS)
+    await page
+      .locator("#reader-panel")
+      .screenshot({ path: process.env.AUDIO_SHOTS + "/Escuchar.png" });
+  await page.locator("[data-listen-result]").first().click();
+  await page.waitForFunction(() =>
+    window.calls.some(
+      (c) =>
+        c.command === "speech_command" &&
+        c.args.command.action === "speak" &&
+        c.args.command.chapter === "pdf-page-2" &&
+        c.args.command.text.startsWith("mientras"),
+    ),
+  );
+  await page.locator('[data-action="pause-audio"]').click();
+  await page.waitForFunction(
+    () =>
+      window.saved.books.find((b) => b.id[0] === "b").audioPosition.progress >
+      0.5,
+  );
+  await page.locator('[data-action="stop-audio"]').click();
+  await page.locator('[data-action="start-audio"]').click();
+  await page.waitForFunction(
+    () =>
+      window.calls.filter(
+        (c) =>
+          c.command === "speech_command" &&
+          c.args.command.action === "speak" &&
+          c.args.command.chapter === "pdf-page-2" &&
+          c.args.command.text.startsWith("mientras"),
+      ).length >= 2,
+  );
+  await page.locator('[data-action="stop-audio"]').click();
   await page.locator(".pdf-scan-hit").first().waitFor();
   assert.equal(await page.locator("#chapter").inputValue(), "1");
   const marker = page.locator(".pdf-scan-hit").first();

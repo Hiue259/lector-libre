@@ -614,9 +614,27 @@ const entries = [
     "A senha não é salva nem sincronizada.",
   ],
   [
-    "PDF sin texto seleccionable. En Buscar puedes usar el reconocimiento de páginas escaneadas. La lectura en voz alta no está disponible.",
-    "This PDF has no selectable text. Use Search to recognize scanned pages. Read aloud is unavailable.",
-    "PDF sem texto selecionável. Use Buscar para reconhecer páginas digitalizadas. A leitura em voz alta não está disponível.",
+    "PDF escaneado. El reconocimiento de texto para buscar y escuchar se realiza en este dispositivo.",
+    "Scanned PDF. Text recognition for search and narration runs on this device.",
+    "PDF digitalizado. O reconhecimento de texto para busca e leitura em voz alta é feito neste dispositivo.",
+  ],
+  [
+    "Escuchar desde este párrafo",
+    "Listen from this paragraph",
+    "Ouvir a partir deste parágrafo",
+  ],
+  ["Escuchar foto", "Listen to photo", "Ouvir foto"],
+  ["Usar página del audio", "Use audio page", "Usar página do áudio"],
+  ["Ir al audio", "Go to narration position", "Ir para posição do áudio"],
+  [
+    "Preparando lectura en voz alta",
+    "Preparing narration",
+    "Preparando leitura em voz alta",
+  ],
+  [
+    "Escuchar solo las páginas preparadas",
+    "Listen to prepared pages only",
+    "Ouvir apenas páginas preparadas",
   ],
   [
     "Buscar en páginas escaneadas",

@@ -1573,6 +1573,18 @@ dialog blockquote {
   text-align: left;
   line-height: 1.6;
 }
+.reader-results > .listen-result {
+  margin-top: -8px;
+  background: var(--accent);
+  color: white;
+  align-items: center;
+  font-weight: 600;
+}
+.ph progress {
+  width: 100%;
+  accent-color: var(--accent);
+  margin-bottom: 16px;
+}
 .reader-results span {
   overflow-wrap: anywhere;
 }

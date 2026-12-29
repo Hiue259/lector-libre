@@ -1,3 +1,6 @@
+import { cleanPageSpeech, audioProgress } from "./core/page-speech.mjs";
+import { preparePdfSpeech } from "./pdf-speech.mjs";
+import { anchorAtSpeech } from "./speech-navigation.mjs";
 import { topicHints } from "./core/phrase-topics.mjs";
 import { scanPdf } from "./pdf-scan.mjs";
 import { pageFragment, pageMatches } from "./core/page-match.mjs";
@@ -1319,10 +1322,6 @@ function isOriginalPdf() {
 }
 function refreshPdfTextStatus() {
   if (!parsed?.pdfDocument || route !== "reader") return;
-  for (const action of ["start-audio", "audio-from-here"])
-    root
-      .querySelector(`[data-action="${action}"]`)
-      ?.toggleAttribute("disabled", parsed.hasText === false);
   const option = root.querySelector('#pdf-view option[value="text"]');
   if (option) option.disabled = parsed.hasText === false;
   const tools = root.querySelector(".reader-tools");
@@ -1334,7 +1333,7 @@ function refreshPdfTextStatus() {
     const notice = document.createElement("p");
     notice.className = "pdf-text-notice";
     notice.textContent = t(
-      "PDF sin texto seleccionable. En Buscar puedes usar el reconocimiento de páginas escaneadas. La lectura en voz alta no está disponible.",
+      "PDF escaneado. El reconocimiento de texto para buscar y escuchar se realiza en este dispositivo.",
     );
     tools.after(notice);
   }
@@ -1491,7 +1490,7 @@ async function renderPdfReader() {
       )
       .join(
         "",
-      )}</select></label><label class="reader-mode-label">Páginas<select id="pdf-layout"><option value="page" ${layout === "page" ? "selected" : ""}>Una página</option><option value="spread" ${layout === "spread" ? "selected" : ""}>Dos páginas</option></select></label><button data-action="pdf-rotate">Girar</button><button data-action="start-audio" class="primary small" ${parsed.hasText === false ? "disabled" : ""}>${icon("audio")} Escuchar</button><button data-action="audio-from-here" ${parsed.hasText === false ? "disabled" : ""}>Escuchar desde aquí</button><button data-action="book-search">Buscar</button><button data-action="chapter-ai">IA local</button><button data-action="book-notes">Notas</button><button data-action="create-quote">Crear tarjeta</button><button data-action="focus-mode" aria-label="Pantalla completa">${icon("fullscreen")}</button></div>${parsed.hasText === false ? '<p class="pdf-text-notice">PDF sin texto seleccionable. En Buscar puedes usar el reconocimiento de páginas escaneadas. La lectura en voz alta no está disponible.</p>' : ""}<div class="reader-body"><div class="reading-pane pdf-reading-pane" tabindex="0"><p class="quiet" role="status">Preparando página…</p></div><aside id="reader-panel" class="reader-panel" ${readerPanel ? "" : "hidden"}></aside></div><footer class="reader-footer"><div class="chapter-controls"><button data-chapter-step="-1">← Anterior</button><span id="reading-page-label" aria-live="polite"></span><button data-chapter-step="1">Siguiente →</button></div><div class="book-progress"><div class="book-progress-meta"><span>Progreso del libro</span><output id="book-progress-label"></output></div><progress id="book-progress" value="0" max="100" aria-label="Progreso del libro"></progress></div></footer></div>`;
+      )}</select></label><label class="reader-mode-label">Páginas<select id="pdf-layout"><option value="page" ${layout === "page" ? "selected" : ""}>Una página</option><option value="spread" ${layout === "spread" ? "selected" : ""}>Dos páginas</option></select></label><button data-action="pdf-rotate">Girar</button><button data-action="start-audio" class="primary small">${icon("audio")} Escuchar</button><button data-action="audio-from-here">Escuchar desde aquí</button><button data-action="follow-voice" hidden>Ir al audio</button><button data-action="book-search">Buscar</button><button data-action="chapter-ai">IA local</button><button data-action="book-notes">Notas</button><button data-action="create-quote">Crear tarjeta</button><button data-action="focus-mode" aria-label="Pantalla completa">${icon("fullscreen")}</button></div>${parsed.hasText === false ? '<p class="pdf-text-notice">PDF escaneado. El reconocimiento de texto para buscar y escuchar se realiza en este dispositivo.</p>' : ""}<div class="reader-body"><div class="reading-pane pdf-reading-pane" tabindex="0"><p class="quiet" role="status">Preparando página…</p></div><aside id="reader-panel" class="reader-panel" ${readerPanel ? "" : "hidden"}></aside></div><footer class="reader-footer"><div class="chapter-controls"><button data-chapter-step="-1">← Anterior</button><span id="reading-page-label" aria-live="polite"></span><button data-chapter-step="1">Siguiente →</button></div><div class="book-progress"><div class="book-progress-meta"><span>Progreso del libro</span><output id="book-progress-label"></output></div><progress id="book-progress" value="0" max="100" aria-label="Progreso del libro"></progress></div></footer></div>`;
   ui(root.querySelector("#screen"));
   renderReaderPanel();
   if (library.preferences.readingMode === "vertical") {
@@ -1562,7 +1561,7 @@ async function renderReader() {
   appearance();
   const font = library.preferences.font ?? "serif";
   document.querySelector("#screen").innerHTML =
-    `<div class="reader"><header class="reader-header"><button data-action="back" class="text-button">${icon("arrow")} Biblioteca</button><div><h2>${escape(book.title)}</h2><small data-content>${escape(book.author)}</small></div><button data-action="settings" class="text-button">${icon("settings")} Ajustes</button></header><div class="reader-tools"><select id="chapter" aria-label="Capítulo">${parsed.chapters.map((ch, i) => `<option value="${i}" ${i === chapterIndex ? "selected" : ""}>${i + 1}. ${escape(ch.title)}</option>`).join("")}</select>${pdfViewControls()}<button data-action="start-audio" class="primary small" ${parsed.hasText === false ? "disabled" : ""}>${icon("audio")} Escuchar</button><button data-action="audio-from-here" class="small" ${parsed.hasText === false ? "disabled" : ""}>Escuchar desde aquí</button>${readingModeControls()}<button data-action="book-search">Buscar</button><button data-action="chapter-ai">IA local</button><button data-action="book-notes">Notas</button><button data-action="create-quote">Crear tarjeta</button><button data-action="focus-mode" aria-label="Pantalla completa">${icon("fullscreen")}</button></div><div class="reader-body"><div class="reading-pane" tabindex="0"><article class="prose ${font} ${parsed.imageBook ? "comic-prose" : ""}" lang="${escape(parsed.language || (library.preferences.speechLanguage !== "auto" ? library.preferences.speechLanguage : "") || "es")}">${chapter.html}</article>${parsed.pdfDocument && !chapter.text.trim() ? '<p class="pdf-text-notice">Esta página no tiene texto reconocible. Puedes verla en Diseño original.</p>' : ""}</div><aside id="reader-panel" class="reader-panel" ${readerPanel ? "" : "hidden"}></aside></div><footer class="reader-footer"><div class="chapter-controls"><button data-chapter-step="-1" ${chapterIndex === 0 ? "disabled" : ""}>← Anterior</button><span id="reading-page-label" aria-live="polite"></span><button data-chapter-step="1" ${chapterIndex === parsed.chapters.length - 1 ? "disabled" : ""}>Siguiente →</button></div><div class="book-progress"><div class="book-progress-meta"><span>Progreso del libro</span><output id="book-progress-label"></output></div><progress id="book-progress" value="0" max="100" aria-label="Progreso del libro"></progress></div></footer></div>`;
+    `<div class="reader"><header class="reader-header"><button data-action="back" class="text-button">${icon("arrow")} Biblioteca</button><div><h2>${escape(book.title)}</h2><small data-content>${escape(book.author)}</small></div><button data-action="settings" class="text-button">${icon("settings")} Ajustes</button></header><div class="reader-tools"><select id="chapter" aria-label="Capítulo">${parsed.chapters.map((ch, i) => `<option value="${i}" ${i === chapterIndex ? "selected" : ""}>${i + 1}. ${escape(ch.title)}</option>`).join("")}</select>${pdfViewControls()}<button data-action="start-audio" class="primary small">${icon("audio")} Escuchar</button><button data-action="audio-from-here" class="small">Escuchar desde aquí</button><button data-action="follow-voice" hidden>Ir al audio</button>${readingModeControls()}<button data-action="book-search">Buscar</button><button data-action="chapter-ai">IA local</button><button data-action="book-notes">Notas</button><button data-action="create-quote">Crear tarjeta</button><button data-action="focus-mode" aria-label="Pantalla completa">${icon("fullscreen")}</button></div><div class="reader-body"><div class="reading-pane" tabindex="0"><article class="prose ${font} ${parsed.imageBook ? "comic-prose" : ""}" lang="${escape(parsed.language || (library.preferences.speechLanguage !== "auto" ? library.preferences.speechLanguage : "") || "es")}">${chapter.html}</article>${parsed.pdfDocument && !chapter.text.trim() ? '<p class="pdf-text-notice">Esta página no tiene texto reconocible. Puedes verla en Diseño original.</p>' : ""}</div><aside id="reader-panel" class="reader-panel" ${readerPanel ? "" : "hidden"}></aside></div><footer class="reader-footer"><div class="chapter-controls"><button data-chapter-step="-1" ${chapterIndex === 0 ? "disabled" : ""}>← Anterior</button><span id="reading-page-label" aria-live="polite"></span><button data-chapter-step="1" ${chapterIndex === parsed.chapters.length - 1 ? "disabled" : ""}>Siguiente →</button></div><div class="book-progress"><div class="book-progress-meta"><span>Progreso del libro</span><output id="book-progress-label"></output></div><progress id="book-progress" value="0" max="100" aria-label="Progreso del libro"></progress></div></footer></div>`;
   ui(document.querySelector("#screen"));
   const pane = document.querySelector(".reading-pane");
   if (library.preferences.readingMode === "vertical") {
@@ -1797,7 +1796,13 @@ async function checkAppUpdates(manual = false) {
     renderAppUpdateStatus();
   }
 }
+function updateAudioLink() {
+  const button = root.querySelector('[data-action="follow-voice"]');
+  if (button)
+    button.hidden = !library.books.find((b) => b.id === current)?.audioPosition;
+}
 function renderAudio() {
+  updateAudioLink();
   root.classList.toggle("with-audio", !!queue);
   const bar = document.querySelector("#audio-bar");
   if (!bar) return;
@@ -1844,7 +1849,11 @@ async function audioFromHere() {
     chapter = parsed?.chapters[chapterIndex];
   if (!chapter) return;
   if (isOriginalPdf()) {
-    await startAudio({ chapter: chapter.id, offset: 0 });
+    await startAudio({
+      chapter: chapter.id,
+      offset:
+        pdfMatch?.chapter === chapter.id ? (pdfMatch.speechOffset ?? 0) : 0,
+    });
     return;
   }
   if (!prose) return;
@@ -1881,6 +1890,24 @@ async function skipAudio(direction) {
   if (wasPlaying) await speakNext();
   else renderAudio();
 }
+let audioLayout = null;
+function saveVoicePoint(id, point) {
+  const book = library.books.find((b) => b.id === id);
+  if (!book) return;
+  const progress =
+    audioLayout?.id === id ? audioLayout.progress(point) : undefined;
+  const previous = book.audioPosition;
+  if (
+    previous &&
+    ["chapter", "offset", "voice", "rate"].every(
+      (k) => previous[k] === point[k],
+    ) &&
+    (progress === undefined || previous.progress === progress)
+  )
+    return;
+  commit(setAudioPosition(library, id, { ...point, progress }));
+  updateAudioLink();
+}
 let nativeAudioBusy = false;
 let nativeAudioSignature = "";
 let lastNativeError = "";
@@ -1899,8 +1926,7 @@ function applyNativeAudio(state) {
       voice: state.voice,
       rate: state.rate,
     };
-    if (JSON.stringify(book.audioPosition) !== JSON.stringify(position))
-      commit(setAudioPosition(library, book.id, position));
+    saveVoicePoint(book.id, position);
   }
   queue = nativeAudioQueue(state);
   voiceStatus = state.status === "preview" ? "paused" : state.status;
@@ -1952,8 +1978,7 @@ function runAudioAction(action) {
   return pending;
 }
 function checkpointSpeech() {
-  if (queue)
-    commit(setAudioPosition(library, queue.bookId, queue.checkpoint()));
+  if (queue) saveVoicePoint(queue.bookId, queue.checkpoint());
 }
 async function speakNext() {
   const active = queue;
@@ -1989,6 +2014,7 @@ async function speakNext() {
     return;
   }
   voiceStatus = "playing";
+  checkpointSpeech();
   renderAudio();
   updateSpeechHighlight();
   try {
@@ -2004,63 +2030,144 @@ async function speakNext() {
     }
   }
 }
-async function startAudio(position = null) {
-  if (!current || !parsed) return;
-  if (parsed.hasText === false) {
-    notify("Este documento no contiene texto para leer en voz alta.", true);
-    return;
-  }
-  const audioDocument = parsed,
-    audioBook = current;
-  const chapters = parsed.allChapters
-    ? await parsed.allChapters({ textOnly: true })
-    : parsed.chapters;
-  if (parsed !== audioDocument || current !== audioBook) return;
-  if (parsed.pdfDocument) {
-    parsed.hasText = chapters.some((ch) => ch.text.trim());
-    refreshPdfTextStatus();
-  }
-  if (parsed.pdfDocument && parsed.hasText === false) {
-    notify("Este PDF no tiene texto reconocible para leer en voz alta.", true);
-    return;
-  }
-  if (!selectVoice(voices, library.preferences, parsed.language)) {
+async function playChapters(book, chapters, position, total) {
+  const voice = selectVoice(voices, library.preferences, book.language);
+  if (!voice) {
     notify(
       "No hay una voz instalada para ese idioma. Descarga una en los ajustes.",
       true,
     );
-    return;
+    return false;
   }
   if (queue && !android) {
     queue.pause();
     await invoke("speech_command", { command: { action: "cancel" } });
     checkpointSpeech();
   }
-  const book = library.books.find((b) => b.id === current);
-  const voice = selectVoice(voices, library.preferences, parsed.language).id;
+  const program = {
+    bookId: book.id,
+    chapters: chapters.map(({ id, text }) => ({ id, text })),
+    voice: voice.id,
+    rate: library.preferences.rate ?? 1,
+    position,
+  };
+  audioLayout = { id: book.id, progress: audioProgress(chapters, total) };
   if (android) {
     await invoke("mobile_speech", {
       command: { action: "notificationPermission" },
     });
-    return nativeAudioCommand({
+    await nativeAudioCommand({
       action: "program",
-      bookId: current,
       title: book.title,
-      chapters: chapters.map(({ id, text }) => ({ id, text })),
-      voice,
-      rate: library.preferences.rate ?? 1,
-      position: position ?? book.audioPosition ?? null,
+      ...program,
     });
+  } else {
+    queue = new SpeechQueue(program);
+    if (sleepMode === "chapter") sleepChapter = queue.chapters[queue.index].id;
+    await speakNext();
   }
-  queue = new SpeechQueue({
-    bookId: current,
-    chapters: chapters.map(({ id, text }) => ({ id, text })),
-    voice,
-    rate: library.preferences.rate ?? 1,
-    position: position ?? book.audioPosition,
-  });
-  if (sleepMode === "chapter") sleepChapter = queue.chapters[queue.index].id;
-  await speakNext();
+  return true;
+}
+async function startAudio(position = null) {
+  if (!current || !parsed) return;
+  const source = parsed,
+    book = library.books.find((b) => b.id === current);
+  if (
+    !selectVoice(voices, library.preferences, source.language || book.language)
+  ) {
+    notify(
+      "No hay una voz instalada para ese idioma. Descarga una en los ajustes.",
+      true,
+    );
+    return;
+  }
+  stopPdfScan();
+  let target = position ?? book.audioPosition ?? null;
+  let chapters =
+    source.pdfDocument && (source.hasText !== true || pdfMatch?.boxes)
+      ? null
+      : source.allChapters
+        ? await source.allChapters({ textOnly: true })
+        : source.chapters;
+  if (source !== parsed || current !== book.id) return;
+  if (
+    source.pdfDocument &&
+    (!chapters || chapters.some((ch) => !/\p{L}/u.test(ch.text)))
+  ) {
+    const prepared = await preparePdfSpeech(source, target, t);
+    if (!prepared || source !== parsed || current !== book.id) return;
+    chapters = prepared.chapters;
+    if (!chapters.some((ch) => ch.text.trim()))
+      return notify(
+        "No se reconoció texto para escuchar en estas páginas.",
+        true,
+      );
+    if (prepared.unread) notify("Se omitirán las páginas sin texto legible.");
+  }
+  if (target) {
+    const start = chapters.find((ch) => ch.id === target.chapter);
+    if (!start) return notify("No se pudo preparar la página de inicio.", true);
+    target = {
+      chapter: start.id,
+      offset: Math.min(start.text.length, target.offset),
+    };
+  }
+  await playChapters(
+    { ...book, language: source.language || book.language },
+    chapters,
+    target,
+    source.chapters.length,
+  );
+}
+async function readPhoto(text) {
+  const cleaned = cleanPageSpeech(text);
+  if (!cleaned) return false;
+  const id = Array.from(crypto.getRandomValues(new Uint8Array(32)), (n) =>
+    n.toString(16).padStart(2, "0"),
+  ).join("");
+  return playChapters(
+    { id, title: t("Página fotografiada"), language: "es" },
+    [{ id: "photo", text: cleaned }],
+    null,
+    1,
+  );
+}
+async function followVoice() {
+  const point = library.books.find((b) => b.id === current)?.audioPosition;
+  const source = parsed;
+  if (!source || !point) return;
+  const index = source.chapters.findIndex((ch) => ch.id === point.chapter);
+  if (index < 0) return;
+  await source.ensureChapter?.(index);
+  if (parsed !== source) return;
+  const chapter = source.chapters[index];
+  readerPanel = "";
+  if (source.pdfDocument && !/\p{L}/u.test(chapter.text)) {
+    let anchor = {
+      chapter: chapter.id,
+      chapterIndex: index,
+      start: 0,
+      end: 0,
+      boxes: [],
+      speechOffset: point.offset,
+    };
+    const controller = new AbortController();
+    await scanPdf(source, "", {
+      start: index,
+      signal: controller.signal,
+      update: () => {},
+      onPage(data) {
+        const word = data.words?.find((w) => w.end > point.offset);
+        if (word) anchor.boxes = [word.box];
+        controller.abort();
+      },
+    });
+    if (parsed === source) await navigateAnchor(anchor);
+    return;
+  }
+  const anchor = anchorAtSpeech(chapter, point.offset);
+  if (anchor) await navigateAnchor(anchor);
+  else notify("No se pudo localizar el fragmento para escucharlo.", true);
 }
 async function pauseAudio() {
   if (!queue) return;
@@ -2233,6 +2340,7 @@ function renderCollections() {
   ui(screen);
 }
 async function renderReaderPanel() {
+  updateAudioLink();
   const panel = root.querySelector("#reader-panel");
   if (!panel || !current || !parsed) return;
   const input = panel.querySelector("#reader-search");
@@ -2386,6 +2494,7 @@ async function renderReaderPanel() {
     query: readerQuery,
     results: readerResults,
     more: results.length > readerResultLimit,
+    canListen: platform.speech,
     pdf: !!bookDocument.pdfDocument,
     imageOnly: bookDocument.hasText === false && !!bookDocument.pdfDocument,
     scanning: !!idea?.controller,
@@ -2560,6 +2669,11 @@ async function navigateAnchor(anchor) {
   if (!revealAnchor(activeProse(), anchor))
     notify("El fragmento guardado ya no coincide con este capítulo.");
   readerPagination?.reveal(anchor);
+  pendingSpeechPosition = speechPositionForAnchor(
+    activeProse(),
+    parsed.chapters[chapterIndex],
+    anchor,
+  );
   captureReading();
 }
 async function toggleFocusMode() {
@@ -2626,6 +2740,26 @@ async function handleExtraAction(button) {
     genre = series = search = sort = "";
     route = "library";
     shell();
+    return true;
+  }
+  if (button.dataset.listenResult !== undefined) {
+    const hit = readerResults[Number(button.dataset.listenResult)],
+      source = parsed;
+    if (!hit || !source) return true;
+    stopPdfScan();
+    readerPanel = "";
+    await navigateAnchor(hit);
+    if (source !== parsed || source.chapters[chapterIndex]?.id !== hit.chapter)
+      return true;
+    const position = hit.boxes
+      ? { chapter: hit.chapter, offset: hit.speechOffset }
+      : speechPositionForAnchor(
+          activeProse(),
+          source.chapters[chapterIndex],
+          hit,
+        );
+    if (position) await runAudioAction(() => startAudio(position));
+    else notify("No se pudo localizar el fragmento para escucharlo.", true);
     return true;
   }
   if (button.dataset.searchResult) {
@@ -2986,6 +3120,15 @@ function openPhysical(id) {
     openBook,
     invoke,
     id,
+    platform.speech
+      ? {
+          read: (text) => runAudioAction(() => readPhoto(text)),
+          pause: () => runAudioAction(pauseAudio),
+          stop: () => runAudioAction(stopAudio),
+          position: (id) =>
+            library.books.find((b) => b.id === id)?.audioPosition,
+        }
+      : null,
   );
 }
 async function editMetadata(id) {
@@ -3186,6 +3329,9 @@ root.addEventListener("click", async (event) => {
         break;
       case "preview-voice":
         await previewVoice();
+        break;
+      case "follow-voice":
+        await followVoice();
         break;
       case "start-audio":
         await runAudioAction(() => startAudio());

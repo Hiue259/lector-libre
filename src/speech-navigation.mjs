@@ -219,3 +219,15 @@ export function highlightSpeechFragment(
   }
   return { start, end, mode };
 }
+
+export function anchorAtSpeech(chapter, offset) {
+  const prose = document.createElement("article");
+  if (typeof chapter.html === "string") prose.innerHTML = chapter.html;
+  else prose.textContent = chapter.text;
+  const map = textMap(prose, chapter);
+  if (!map?.count) return null;
+  const i = Math.min(map.count - 1, lowerBound(map, 1, offset));
+  const start = map.positions[i * 2];
+  const end = start + (map.dom.slice(start).match(/^\S+/u)?.[0].length ?? 1);
+  return { chapter: chapter.id, start, end, quote: map.dom.slice(start, end) };
+}

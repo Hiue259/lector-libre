@@ -1,3 +1,4 @@
+import { cleanPageSpeech } from "./core/page-speech.mjs";
 import { pdfPageText, pdfTextHtml } from "./core/pdf-text.mjs";
 import { recognition } from "./shelf-scan.mjs";
 import { pageMatches } from "./core/page-match.mjs";
@@ -30,7 +31,11 @@ export function indexedWords(tsv, viewport) {
   return { text, words };
 }
 
-export async function scanPdf(book, query, { signal, update, start = 0 }) {
+export async function scanPdf(
+  book,
+  query,
+  { signal, update, start = 0, onPage },
+) {
   const pdf = book.pdfDocument;
   const cache = sessions.get(pdf) ?? new Map();
   sessions.set(pdf, cache);
@@ -70,7 +75,11 @@ export async function scanPdf(book, query, { signal, update, start = 0 }) {
     }
   }
   try {
-    for (let i = 0; i < pdf.numPages && !signal.aborted; i++) {
+    for (
+      let i = 0;
+      i < pdf.numPages - (onPage ? start : 0) && !signal.aborted;
+      i++
+    ) {
       const index = (start + i) % pdf.numPages;
       const chapter = book.chapters[index];
       update({
@@ -93,11 +102,13 @@ export async function scanPdf(book, query, { signal, update, start = 0 }) {
           data = { text, html: pdfTextHtml(text), words: null };
           if (
             (text.match(/[\p{L}\p{N}]+/gu)?.length ?? 0) < 20 &&
-            !pageMatches(
-              { id: chapter.id, html: data.html },
-              index,
-              query,
-            ).some((hit) => hit.exact)
+            (onPage
+              ? !/\p{L}/u.test(text)
+              : !pageMatches(
+                  { id: chapter.id, html: data.html },
+                  index,
+                  query,
+                ).some((hit) => hit.exact))
           ) {
             const image = await read(page);
             if (image.words.length || !text.trim()) data = image;
@@ -108,16 +119,27 @@ export async function scanPdf(book, query, { signal, update, start = 0 }) {
             cache.set(index, data);
           }
         }
+        if (onPage) {
+          onPage(data, index);
+          if (i % 8 === 0)
+            await new Promise((resolve) => setTimeout(resolve, 0));
+          continue;
+        }
         const hits = pageMatches(
           { id: chapter.id, text: data.text, html: data.html },
           index,
           query,
         );
         for (const hit of hits) {
-          if (data.words)
+          if (data.words) {
+            const before = cleanPageSpeech(data.text.slice(0, hit.start));
+            hit.speechOffset =
+              before.length +
+              (before && /\s/u.test(data.text[hit.start - 1]) ? 1 : 0);
             hit.boxes = data.words
               .filter((w) => w.end > hit.start && w.start < hit.end)
               .map((w) => w.box);
+          }
           results.push(hit);
         }
         results.sort((a, b) => b.score - a.score);

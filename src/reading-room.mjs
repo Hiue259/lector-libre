@@ -1,3 +1,4 @@
+import { paperAudioPage } from "./core/page-speech.mjs";
 import { pageFragment } from "./core/page-match.mjs";
 import { isbn13, matchKey } from "./core/shelf-scan.mjs";
 import {
@@ -59,6 +60,7 @@ export function bookTools({
   t,
   pick,
   digital,
+  narration,
   openDigital,
   dlg,
   message,
@@ -188,7 +190,7 @@ export function bookTools({
     ["flat", t("Horizontal")],
   ]);
   let bookSearch;
-  if (digital.length) {
+  if (digital.length || narration) {
     const link = field(
       info,
       t("Edición digital"),
@@ -202,6 +204,7 @@ export function bookTools({
         ...digital.map((b) => [b.id, b.title + " · " + b.author]),
       ],
     );
+    link.parentElement.hidden = !digital.length;
     const open = button("Guardar y abrir edición digital", () =>
       openDigital(m.link),
     );
@@ -256,12 +259,49 @@ export function bookTools({
       }
       openDigital(m.link, fragment, { photo: true });
     });
+    const listen = button("Escuchar foto", async () => {
+      const text =
+        recognized.value
+          .slice(recognized.selectionStart, recognized.selectionEnd)
+          .trim() || recognized.value.trim();
+      if (!text) {
+        recognized.focus();
+        guide.textContent = t(
+          "Fotografía una página o escribe el texto que quieres escuchar.",
+        );
+        return;
+      }
+      listen.disabled = true;
+      try {
+        if (await narration.read(text)) {
+          audioControls.hidden = false;
+          guide.textContent = t(
+            "Se lee el texto de la foto. No se guarda en la biblioteca.",
+          );
+        } else
+          guide.textContent = t("Comprueba las voces instaladas en Ajustes.");
+      } catch {
+        guide.textContent = t("No se pudo iniciar la lectura en voz alta.");
+      } finally {
+        listen.disabled = false;
+      }
+    });
+    const audioControls = el("div", "ph-row");
+    audioControls.hidden = true;
+    audioControls.append(
+      button("Pausar o continuar", () => narration.pause()),
+      button("Detener", async () => {
+        await narration.stop();
+        audioControls.hidden = true;
+      }),
+    );
+    if (narration) pageTool.append(listen, audioControls);
     pageTool.append(findPage);
     async function readPage(image) {
       const target = m.link;
       const active = () => pageTool.isConnected && target === m.link;
       let engine;
-      for (const action of [...buttons.children, findPage])
+      for (const action of [...buttons.children, findPage, listen])
         action.disabled = true;
       recognized.value = "";
       recognized.readOnly = true;
@@ -289,7 +329,7 @@ export function bookTools({
         recognized.readOnly = false;
         image.close();
         engine?.close();
-        for (const action of [...buttons.children, findPage])
+        for (const action of [...buttons.children, findPage, listen])
           action.disabled = false;
       }
     }
@@ -312,7 +352,19 @@ export function bookTools({
       openDigital(m.link, "", { fromPaper: true });
     });
     const controls = el("div", "ph-row");
-    controls.append(copy, resume);
+    const audioPage = () =>
+      paperAudioPage(
+        narration?.position(m.link)?.progress ??
+          linked()?.audioPosition?.progress,
+        book.total,
+      );
+    const fromAudio = button("Usar página del audio", () => {
+      const page = audioPage();
+      if (page === null) return;
+      form.elements.page.value = page;
+      form.elements.page.dispatchEvent(new Event("input"));
+    });
+    controls.append(copy, fromAudio, resume);
     info.append(progressNote, controls);
     const linked = () => digital.find((b) => b.id === m.link);
     function validPage() {
@@ -342,6 +394,9 @@ export function bookTools({
       progressNote.hidden = controls.hidden = !d;
       if (!d) return;
       const page = estimate();
+      const audio = audioPage();
+      fromAudio.hidden = audio === null;
+      fromAudio.disabled = audio === book.page;
       copy.hidden = page === null;
       copy.disabled = page === book.page;
       resume.hidden = !validPage();
@@ -351,6 +406,9 @@ export function bookTools({
           : t("Digital") + " " + Math.round(d.progress * 100) + " %";
       progressNote.textContent =
         digitalLabel +
+        (audio === null
+          ? ""
+          : " · " + t("Audio, página estimada") + " " + audio) +
         (page === null ? "" : " · " + t("Página estimada") + " " + page) +
         ". " +
         (!book.total
@@ -372,7 +430,11 @@ export function bookTools({
     form.append(open);
     function connect() {
       const d = digital.find((b) => b.id === m.link);
-      pageTool.hidden = !d;
+      findPage.hidden = !d;
+      pageTool.hidden = !d && !narration;
+      pageTool.querySelector("summary").textContent = t(
+        d ? "Encontrar párrafo por foto" : "Escuchar una página por foto",
+      );
       guide.textContent = instructions;
       recognized.value = "";
       updateProgress();

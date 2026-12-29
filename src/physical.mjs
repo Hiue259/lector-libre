@@ -58,6 +58,7 @@ export async function physicalShelf(
   openDigital = null,
   invoke = null,
   editionId = null,
+  narration = null,
 ) {
   const dlg = el("dialog", "ph"),
     q = (s) => dlg.querySelector(s);
@@ -851,6 +852,7 @@ export async function physicalShelf(
       el,
       t,
       pick: pickImage,
+      narration,
       digital,
       openDigital: async (
         id,

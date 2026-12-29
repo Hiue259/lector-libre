@@ -1,10 +1,30 @@
-# Libros físicos y digitales · Prueba 10
+# Libros físicos y digitales · Prueba 11
 
 ## Actualizar en Android
 
 1. En la prueba anterior, usa **Exportar estante** o **Copia cifrada** y guarda el archivo fuera de la aplicación. El ZIP de la biblioteca digital no incluye las fotos de los libros físicos.
 2. Abre la APK ARM64 en el teléfono y elige **Actualizar**. Conserva la instalación anterior. Si Android rechaza la actualización, no desinstales ni borres datos.
 3. Abre **Lector Libre Escáner → Libros físicos**. Elige un libro. Con **Ampliar** puedes girarlo y revisar los detalles de cada cara.
+
+## Escuchar desde una página fotografiada
+
+1. Vincula el ejemplar físico al PDF o libro digital. En **Ficha, ubicación y préstamos → Encontrar párrafo por foto**, toma o elige una foto. Revisa el texto. Si quieres empezar en una línea concreta, selecciona desde ahí cinco palabras seguidas o más. En una página larga sin selección se buscan las 48 palabras centrales.
+2. Pulsa **Guardar ficha y buscar párrafo**. Revisa las coincidencias, sobre todo si la frase se repite o se reconoce de forma aproximada.
+3. Pulsa **Escuchar desde este párrafo** bajo el resultado correcto. Se narrará el libro digital a partir de la coincidencia. Puedes pausar, volver a la frase anterior o detener la voz. **Escuchar** recupera la última posición de audio guardada del libro. Puede repetirse una palabra o un fragmento al reanudar.
+
+## Escuchar una foto sin edición digital
+
+En la ficha física abre **Ficha, ubicación y préstamos → Escuchar una página por foto**. Si el libro ya está vinculado, el apartado se llama **Encontrar párrafo por foto**. Pulsa **Escuchar foto** para oír toda la transcripción o la parte seleccionada. Esta lectura es temporal. Para oír otra página hay que fotografiarla. La foto y su transcripción no se agregan al libro.
+
+## Escuchar un PDF escaneado
+
+En **Herramientas de lectura**, usa **Escuchar** para comenzar o retomar y **Escuchar desde aquí** para empezar en la página actual o en el fragmento reconocido. El lector prepara las páginas desde el punto de inicio hasta el final. Puedes cancelar o pulsar **Escuchar solo las páginas preparadas** para oír únicamente lo que ya está listo. Si eliges esta opción, vuelve a pulsar **Escuchar** al terminar para preparar el resto.
+
+El reconocimiento se hace en el dispositivo. Al preparar la voz se unen palabras partidas y se corrigen algunos espacios, ligaduras y ceros confundidos con letras. La corrección es limitada y puede equivocarse. Las páginas ilegibles se pueden omitir. El procesamiento de un libro largo puede tardar. Se necesita una voz instalada. Para usar el teléfono sin internet, elige una voz sin conexión del sistema.
+
+## Llevar el avance a otro formato
+
+**Ir al audio** lleva el lector al punto de narración guardado. Para regresar al papel, abre la ficha física vinculada, indica el total de páginas y pulsa **Usar página del audio**. Comprueba la estimación antes de pulsar **Guardar libro**. La posición se calcula según los capítulos o las páginas digitales y la parte escuchada. Las ediciones pueden tener distintas paginaciones. La ficha física nunca cambia por sí sola.
 
 ## Vincular las dos ediciones
 
@@ -38,7 +58,7 @@ La lectura de la foto utiliza el modelo de español de Tesseract en el dispositi
 - **Para leer el resultado**. La búsqueda comienza en la página abierta, sigue hasta el final y vuelve al principio. Puedes tocar un resultado sin esperar a que termine. Si se reconoció el texto en la imagen, el lector resalta las palabras sobre la página original. Revisa la coincidencia antes de seguir, especialmente si el texto se repite.
 - **Para interrumpirla**. Usa **Detener reconocimiento**. Se conservan los resultados parciales en el panel. Una nueva búsqueda puede reutilizar hasta 60 páginas reconocidas mientras el PDF siga abierto.
 
-El reconocimiento se ejecuta en el dispositivo, una página a la vez. Puede tardar en libros largos. En páginas con 20 palabras extraíbles o más se usa el texto integrado, por lo que una capa de texto defectuosa puede impedir encontrar el pasaje. En las demás se analiza la imagen si falta una coincidencia exacta. El modelo está preparado para español. Los escaneos torcidos, borrosos o con varias columnas pueden dar errores. Esta función no modifica el PDF ni habilita la narración automática de las imágenes.
+El reconocimiento se ejecuta en el dispositivo, una página a la vez. Puede tardar en libros largos. En páginas con 20 palabras extraíbles o más se usa el texto integrado, por lo que una capa de texto defectuosa puede impedir encontrar el pasaje. En las demás se analiza la imagen si falta una coincidencia exacta. El modelo está preparado para español. Los escaneos torcidos, borrosos o con varias columnas pueden dar errores. El reconocimiento no modifica el PDF.
 
 ## Encontrar una cita
 
