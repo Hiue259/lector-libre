@@ -6,6 +6,7 @@ export function createPdfReader(
     document: pdf,
     textLayerFactory,
     pageNumber,
+    match,
     zoom = "fit-page",
     rotation = 0,
     layout = "page",
@@ -115,6 +116,28 @@ export function createPdfReader(
         await task.promise;
         tasks.delete(task);
         if (destroyed || run !== generation) return;
+        if (match?.chapterIndex === pageNumber + index - 1) {
+          for (const box of match.boxes) {
+            const [x, y] = viewport.convertToViewportPoint(box[0], box[1]);
+            const [right, bottom] = viewport.convertToViewportPoint(
+              box[2],
+              box[3],
+            );
+            const mark = document.createElement("span");
+            mark.className = "pdf-scan-hit";
+            mark.setAttribute("aria-hidden", "true");
+            Object.assign(mark.style, {
+              position: "absolute",
+              pointerEvents: "none",
+              background: "rgba(255,194,40,0.42)",
+              left: Math.min(x, right) + "px",
+              top: Math.min(y, bottom) + "px",
+              width: Math.abs(right - x) + "px",
+              height: Math.abs(bottom - y) + "px",
+            });
+            wrapper.append(mark);
+          }
+        }
         if (textLayerFactory) {
           const container = document.createElement("div");
           container.className = "textLayer";

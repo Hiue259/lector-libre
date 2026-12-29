@@ -9,7 +9,9 @@ async function start() {
   if (api.Init("/", "spa", 1) !== 0) throw Error("init");
   return { mod, api };
 }
-self.onmessage = async ({ data: { pixels, width, height, mode } }) => {
+self.onmessage = async ({
+  data: { pixels, width, height, mode, positions },
+}) => {
   try {
     const { mod, api } = await (engine ??= start());
     const address = mod._malloc(pixels.length);
@@ -18,7 +20,11 @@ self.onmessage = async ({ data: { pixels, width, height, mode } }) => {
       api.SetPageSegMode(mode);
       api.SetImage(address, width, height, 4, width * 4);
       const text = api.GetUTF8Text().trim();
-      self.postMessage({ text, score: api.MeanTextConf() });
+      self.postMessage({
+        text,
+        score: api.MeanTextConf(),
+        tsv: positions ? api.GetTSVText(0) : undefined,
+      });
     } finally {
       api.Clear();
       mod._free(address);

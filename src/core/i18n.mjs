@@ -614,9 +614,36 @@ const entries = [
     "A senha não é salva nem sincronizada.",
   ],
   [
-    "Este PDF no tiene texto reconocible. Puedes leer sus páginas; la voz y la búsqueda necesitan reconocimiento de texto.",
-    "This PDF has no recognizable text. You can read its pages; speech and search require text recognition.",
-    "Este PDF não tem texto reconhecível. Você pode ler suas páginas; voz e busca precisam de reconhecimento de texto.",
+    "PDF sin texto seleccionable. En Buscar puedes usar el reconocimiento de páginas escaneadas. La lectura en voz alta no está disponible.",
+    "This PDF has no selectable text. Use Search to recognize scanned pages. Read aloud is unavailable.",
+    "PDF sem texto selecionável. Use Buscar para reconhecer páginas digitalizadas. A leitura em voz alta não está disponível.",
+  ],
+  [
+    "Buscar en páginas escaneadas",
+    "Search scanned pages",
+    "Buscar em páginas digitalizadas",
+  ],
+  ["Detener reconocimiento", "Stop recognition", "Parar reconhecimento"],
+  ["Reconociendo página", "Recognizing page", "Reconhecendo página"],
+  [
+    "Preparando reconocimiento…",
+    "Preparing recognition…",
+    "Preparando reconhecimento…",
+  ],
+  [
+    "Reconocimiento detenido. Se conservan las coincidencias encontradas.",
+    "Recognition stopped. Matches found so far are still available.",
+    "Reconhecimento interrompido. Os resultados encontrados continuam disponíveis.",
+  ],
+  [
+    "Escribe al menos cinco palabras seguidas para buscar en el escaneo.",
+    "Enter at least five consecutive words to search scanned pages.",
+    "Digite pelo menos cinco palavras consecutivas para pesquisar páginas digitalizadas.",
+  ],
+  [
+    "Escribe cinco palabras seguidas o más y pulsa Buscar en páginas escaneadas.",
+    "Type five or more consecutive words and select Search scanned pages.",
+    "Digite cinco ou mais palavras consecutivas e selecione Buscar em páginas digitalizadas.",
   ],
   [
     "Esta página no tiene texto reconocible. Puedes verla en Diseño original.",

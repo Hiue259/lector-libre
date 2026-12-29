@@ -1,3 +1,4 @@
+import { scannedSample } from "./fixtures/scanned-sample.mjs";
 import { installStateBridge } from "./helpers/state-bridge.mjs";
 import assert from "node:assert/strict";
 import { preview } from "vite";
@@ -40,6 +41,8 @@ for (const [letter, title, format] of [
 const browser = await chromium.launch({ channel: "msedge", headless: true });
 const page = await browser.newPage({ viewport: { width: 1500, height: 1000 } });
 page.setDefaultTimeout(12000);
+const sample = await scannedSample(page);
+documents.b = sample.pdf;
 const errors = [],
   violations = [],
   requests = [];
@@ -343,6 +346,34 @@ try {
     /reconocimiento/,
   );
   passed.push(current);
+  current = "OCR on image-only PDF, cancellation and original-page highlight";
+  await page.locator('[data-action="book-search"]').click();
+  await page
+    .locator("#reader-search")
+    .fill("La ventana se abrió lentamente mientras las hojas caían");
+  await page.locator('[data-action="scan-pdf"]').click();
+  await page.locator('[data-action="stop-pdf-scan"]').click();
+  await page.getByText(/Reconocimiento detenido/).waitFor();
+  await page.locator('[data-action="scan-pdf"]').click();
+  await page
+    .getByText(/Coinciden todas las palabras/)
+    .waitFor({ timeout: 45000 });
+  const hit = page.locator("[data-search-result]").first();
+  assert.match(await hit.innerText(), /Página 2/);
+  if (process.env.PDF_SHOTS)
+    await page
+      .locator("#reader-panel")
+      .screenshot({ path: process.env.PDF_SHOTS + "/Resultado.png" });
+  await hit.click();
+  await page.locator(".pdf-scan-hit").first().waitFor();
+  assert.equal(await page.locator("#chapter").inputValue(), "1");
+  assert.equal(await page.locator("#pdf-view").inputValue(), "original");
+  if (process.env.PDF_SHOTS)
+    await page
+      .locator(".pdf-page:has(.pdf-scan-hit)")
+      .first()
+      .screenshot({ path: process.env.PDF_SHOTS + "/Parrafo.png" });
+  passed.push(current);
   current =
     "scanned PDF quote cards accept manually transcribed text without OCR";
   await page.locator('[data-action="create-quote"]').click();
@@ -367,8 +398,60 @@ try {
   );
   await page.keyboard.press("Escape");
   passed.push(current);
-  current = "PDF passwords retry, cancel and never persist";
+  current = "linked paper photo opens the matching scanned page";
   await back();
+  await page.locator('[data-edit="' + "b".repeat(64) + '"]').click();
+  await page
+    .getByRole("button", { name: "Guardar y ver ejemplar físico" })
+    .click();
+  const ph = page.locator("dialog.ph");
+  await ph.getByText("Encontrar párrafo por foto", { exact: true }).click();
+  const chooser = page.waitForEvent("filechooser");
+  await ph.getByRole("button", { name: "Elegir foto de página" }).click();
+  await (
+    await chooser
+  ).setFiles({
+    name: "papel.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from(sample.photo, "base64"),
+  });
+  await page.waitForFunction(
+    () =>
+      Array.from(document.querySelectorAll("textarea")).some((x) =>
+        x.value.includes("ventana"),
+      ),
+    null,
+    { timeout: 35000 },
+  );
+  await ph
+    .getByRole("button", { name: "Guardar ficha y buscar párrafo" })
+    .click();
+  await page
+    .getByText(/Coinciden todas las palabras/)
+    .waitFor({ timeout: 45000 });
+  await page.locator("[data-search-result]").first().click();
+  await page.locator(".pdf-scan-hit").first().waitFor();
+  assert.equal(await page.locator("#chapter").inputValue(), "1");
+  const marker = page.locator(".pdf-scan-hit").first();
+  const markerBounds = await marker.boundingBox();
+  await page.locator("#pdf-zoom").selectOption("2");
+  await page.waitForFunction(
+    (w) =>
+      document.querySelector(".pdf-scan-hit")?.getBoundingClientRect().width >
+      w * 1.4,
+    markerBounds.width,
+  );
+  await page.locator('[data-action="pdf-rotate"]').click();
+  await page.waitForFunction(() => {
+    const box = document
+      .querySelector(".pdf-scan-hit")
+      ?.getBoundingClientRect();
+    return box && box.height > box.width;
+  });
+  await page.locator("#pdf-zoom").selectOption("fit-page");
+  await back();
+  passed.push(current);
+  current = "PDF passwords retry, cancel and never persist";
   await open("c");
   await page.locator('[name="pdfPassword"]').fill("wrong");
   await page.locator('dialog button[type="submit"]').click();

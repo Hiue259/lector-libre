@@ -39,3 +39,5 @@ El estante físico guarda el identificador de la edición digital. La copia del 
 La búsqueda literal y el cálculo de coincidencias se realizan en el dispositivo. Al pulsar Buscar por idea se puede enviar a Ollama en el mismo dispositivo una instrucción con hasta 400 caracteres de la consulta, incluidos los que se hayan copiado desde una cita. El resto del libro no forma parte de esa petición. Si no hay respuesta útil, se utiliza el buscador temático integrado.
 
 Al usar **Encontrar párrafo por foto**, la aplicación procesa la imagen localmente y no añade la foto ni el texto reconocido a la ficha o a las citas. El fragmento elegido se usa en el buscador del libro vinculado. La búsqueda por foto no consulta a Ollama. El sistema de cámara puede conservar su propia copia de la foto.
+
+La búsqueda en PDF escaneados procesa las páginas en el dispositivo. Hasta 60 páginas de texto reconocido y sus posiciones se mantienen temporalmente en memoria mientras el documento está abierto. Este índice no se añade al PDF, a la biblioteca ni a la sincronización. La posición de lectura se guarda como de costumbre.

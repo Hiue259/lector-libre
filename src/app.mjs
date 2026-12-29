@@ -1,5 +1,6 @@
 import { topicHints } from "./core/phrase-topics.mjs";
-import { pageMatches } from "./core/page-match.mjs";
+import { scanPdf } from "./pdf-scan.mjs";
+import { pageFragment, pageMatches } from "./core/page-match.mjs";
 import { findPassages, phraseHints } from "./core/phrase-search.mjs";
 import { chapterAssistant } from "./reading-room.mjs";
 import { physicalShelf } from "./physical.mjs";
@@ -182,6 +183,14 @@ let selectionMode = false,
   selectedBooks = new Set(),
   visibleBooks = [];
 let ideaSearch = null;
+let pdfMatch = null;
+function stopPdfScan() {
+  if (!ideaSearch?.controller) return;
+  ideaSearch.controller.abort();
+  ideaSearch.controller = null;
+  ideaSearch.status =
+    "Reconocimiento detenido. Se conservan las coincidencias encontradas.";
+}
 let readerPanel = "",
   readerQuery = "",
   readerResults = [],
@@ -234,6 +243,8 @@ setInterval(() => {
 }, 60000);
 function releaseBook(force = false) {
   if (!parsed || (!force && queue?.bookId === current)) return;
+  stopPdfScan();
+  pdfMatch = null;
   ideaSearch = null;
   const previous = parsed;
   parsed = null;
@@ -1308,7 +1319,7 @@ function isOriginalPdf() {
 }
 function refreshPdfTextStatus() {
   if (!parsed?.pdfDocument || route !== "reader") return;
-  for (const action of ["start-audio", "audio-from-here", "book-search"])
+  for (const action of ["start-audio", "audio-from-here"])
     root
       .querySelector(`[data-action="${action}"]`)
       ?.toggleAttribute("disabled", parsed.hasText === false);
@@ -1323,7 +1334,7 @@ function refreshPdfTextStatus() {
     const notice = document.createElement("p");
     notice.className = "pdf-text-notice";
     notice.textContent = t(
-      "Este PDF no tiene texto reconocible. Puedes leer sus páginas; la voz y la búsqueda necesitan reconocimiento de texto.",
+      "PDF sin texto seleccionable. En Buscar puedes usar el reconocimiento de páginas escaneadas. La lectura en voz alta no está disponible.",
     );
     tools.after(notice);
   }
@@ -1369,6 +1380,7 @@ async function mountVerticalReader(pane, book) {
         const reader = createPdfReader(surface, {
           document: source.pdfDocument,
           textLayerFactory: source.textLayerFactory,
+          match: pdfMatch,
           pageNumber: index + 1,
           zoom: "fit-width",
           rotation: pdfRotation,
@@ -1479,7 +1491,7 @@ async function renderPdfReader() {
       )
       .join(
         "",
-      )}</select></label><label class="reader-mode-label">Páginas<select id="pdf-layout"><option value="page" ${layout === "page" ? "selected" : ""}>Una página</option><option value="spread" ${layout === "spread" ? "selected" : ""}>Dos páginas</option></select></label><button data-action="pdf-rotate">Girar</button><button data-action="start-audio" class="primary small" ${parsed.hasText === false ? "disabled" : ""}>${icon("audio")} Escuchar</button><button data-action="audio-from-here" ${parsed.hasText === false ? "disabled" : ""}>Escuchar desde aquí</button><button data-action="book-search" ${parsed.hasText === false ? "disabled" : ""}>Buscar</button><button data-action="chapter-ai">IA local</button><button data-action="book-notes">Notas</button><button data-action="create-quote">Crear tarjeta</button><button data-action="focus-mode" aria-label="Pantalla completa">${icon("fullscreen")}</button></div>${parsed.hasText === false ? '<p class="pdf-text-notice">Este PDF no tiene texto reconocible. Puedes leer sus páginas; la voz y la búsqueda necesitan reconocimiento de texto.</p>' : ""}<div class="reader-body"><div class="reading-pane pdf-reading-pane" tabindex="0"><p class="quiet" role="status">Preparando página…</p></div><aside id="reader-panel" class="reader-panel" ${readerPanel ? "" : "hidden"}></aside></div><footer class="reader-footer"><div class="chapter-controls"><button data-chapter-step="-1">← Anterior</button><span id="reading-page-label" aria-live="polite"></span><button data-chapter-step="1">Siguiente →</button></div><div class="book-progress"><div class="book-progress-meta"><span>Progreso del libro</span><output id="book-progress-label"></output></div><progress id="book-progress" value="0" max="100" aria-label="Progreso del libro"></progress></div></footer></div>`;
+      )}</select></label><label class="reader-mode-label">Páginas<select id="pdf-layout"><option value="page" ${layout === "page" ? "selected" : ""}>Una página</option><option value="spread" ${layout === "spread" ? "selected" : ""}>Dos páginas</option></select></label><button data-action="pdf-rotate">Girar</button><button data-action="start-audio" class="primary small" ${parsed.hasText === false ? "disabled" : ""}>${icon("audio")} Escuchar</button><button data-action="audio-from-here" ${parsed.hasText === false ? "disabled" : ""}>Escuchar desde aquí</button><button data-action="book-search">Buscar</button><button data-action="chapter-ai">IA local</button><button data-action="book-notes">Notas</button><button data-action="create-quote">Crear tarjeta</button><button data-action="focus-mode" aria-label="Pantalla completa">${icon("fullscreen")}</button></div>${parsed.hasText === false ? '<p class="pdf-text-notice">PDF sin texto seleccionable. En Buscar puedes usar el reconocimiento de páginas escaneadas. La lectura en voz alta no está disponible.</p>' : ""}<div class="reader-body"><div class="reading-pane pdf-reading-pane" tabindex="0"><p class="quiet" role="status">Preparando página…</p></div><aside id="reader-panel" class="reader-panel" ${readerPanel ? "" : "hidden"}></aside></div><footer class="reader-footer"><div class="chapter-controls"><button data-chapter-step="-1">← Anterior</button><span id="reading-page-label" aria-live="polite"></span><button data-chapter-step="1">Siguiente →</button></div><div class="book-progress"><div class="book-progress-meta"><span>Progreso del libro</span><output id="book-progress-label"></output></div><progress id="book-progress" value="0" max="100" aria-label="Progreso del libro"></progress></div></footer></div>`;
   ui(root.querySelector("#screen"));
   renderReaderPanel();
   if (library.preferences.readingMode === "vertical") {
@@ -1489,6 +1501,7 @@ async function renderPdfReader() {
   pdfReader = createPdfReader(root.querySelector(".reading-pane"), {
     document: parsed.pdfDocument,
     textLayerFactory: parsed.textLayerFactory,
+    match: pdfMatch,
     pageNumber: chapterIndex + 1,
     zoom,
     layout,
@@ -1549,7 +1562,7 @@ async function renderReader() {
   appearance();
   const font = library.preferences.font ?? "serif";
   document.querySelector("#screen").innerHTML =
-    `<div class="reader"><header class="reader-header"><button data-action="back" class="text-button">${icon("arrow")} Biblioteca</button><div><h2>${escape(book.title)}</h2><small data-content>${escape(book.author)}</small></div><button data-action="settings" class="text-button">${icon("settings")} Ajustes</button></header><div class="reader-tools"><select id="chapter" aria-label="Capítulo">${parsed.chapters.map((ch, i) => `<option value="${i}" ${i === chapterIndex ? "selected" : ""}>${i + 1}. ${escape(ch.title)}</option>`).join("")}</select>${pdfViewControls()}<button data-action="start-audio" class="primary small" ${parsed.hasText === false ? "disabled" : ""}>${icon("audio")} Escuchar</button><button data-action="audio-from-here" class="small" ${parsed.hasText === false ? "disabled" : ""}>Escuchar desde aquí</button>${readingModeControls()}<button data-action="book-search" ${parsed.hasText === false ? "disabled" : ""}>Buscar</button><button data-action="chapter-ai">IA local</button><button data-action="book-notes">Notas</button><button data-action="create-quote">Crear tarjeta</button><button data-action="focus-mode" aria-label="Pantalla completa">${icon("fullscreen")}</button></div><div class="reader-body"><div class="reading-pane" tabindex="0"><article class="prose ${font} ${parsed.imageBook ? "comic-prose" : ""}" lang="${escape(parsed.language || (library.preferences.speechLanguage !== "auto" ? library.preferences.speechLanguage : "") || "es")}">${chapter.html}</article>${parsed.pdfDocument && !chapter.text.trim() ? '<p class="pdf-text-notice">Esta página no tiene texto reconocible. Puedes verla en Diseño original.</p>' : ""}</div><aside id="reader-panel" class="reader-panel" ${readerPanel ? "" : "hidden"}></aside></div><footer class="reader-footer"><div class="chapter-controls"><button data-chapter-step="-1" ${chapterIndex === 0 ? "disabled" : ""}>← Anterior</button><span id="reading-page-label" aria-live="polite"></span><button data-chapter-step="1" ${chapterIndex === parsed.chapters.length - 1 ? "disabled" : ""}>Siguiente →</button></div><div class="book-progress"><div class="book-progress-meta"><span>Progreso del libro</span><output id="book-progress-label"></output></div><progress id="book-progress" value="0" max="100" aria-label="Progreso del libro"></progress></div></footer></div>`;
+    `<div class="reader"><header class="reader-header"><button data-action="back" class="text-button">${icon("arrow")} Biblioteca</button><div><h2>${escape(book.title)}</h2><small data-content>${escape(book.author)}</small></div><button data-action="settings" class="text-button">${icon("settings")} Ajustes</button></header><div class="reader-tools"><select id="chapter" aria-label="Capítulo">${parsed.chapters.map((ch, i) => `<option value="${i}" ${i === chapterIndex ? "selected" : ""}>${i + 1}. ${escape(ch.title)}</option>`).join("")}</select>${pdfViewControls()}<button data-action="start-audio" class="primary small" ${parsed.hasText === false ? "disabled" : ""}>${icon("audio")} Escuchar</button><button data-action="audio-from-here" class="small" ${parsed.hasText === false ? "disabled" : ""}>Escuchar desde aquí</button>${readingModeControls()}<button data-action="book-search">Buscar</button><button data-action="chapter-ai">IA local</button><button data-action="book-notes">Notas</button><button data-action="create-quote">Crear tarjeta</button><button data-action="focus-mode" aria-label="Pantalla completa">${icon("fullscreen")}</button></div><div class="reader-body"><div class="reading-pane" tabindex="0"><article class="prose ${font} ${parsed.imageBook ? "comic-prose" : ""}" lang="${escape(parsed.language || (library.preferences.speechLanguage !== "auto" ? library.preferences.speechLanguage : "") || "es")}">${chapter.html}</article>${parsed.pdfDocument && !chapter.text.trim() ? '<p class="pdf-text-notice">Esta página no tiene texto reconocible. Puedes verla en Diseño original.</p>' : ""}</div><aside id="reader-panel" class="reader-panel" ${readerPanel ? "" : "hidden"}></aside></div><footer class="reader-footer"><div class="chapter-controls"><button data-chapter-step="-1" ${chapterIndex === 0 ? "disabled" : ""}>← Anterior</button><span id="reading-page-label" aria-live="polite"></span><button data-chapter-step="1" ${chapterIndex === parsed.chapters.length - 1 ? "disabled" : ""}>Siguiente →</button></div><div class="book-progress"><div class="book-progress-meta"><span>Progreso del libro</span><output id="book-progress-label"></output></div><progress id="book-progress" value="0" max="100" aria-label="Progreso del libro"></progress></div></footer></div>`;
   ui(document.querySelector("#screen"));
   const pane = document.querySelector(".reading-pane");
   if (library.preferences.readingMode === "vertical") {
@@ -2231,7 +2244,65 @@ async function renderReaderPanel() {
     run = ++searchGeneration;
   const idea = ideaSearch;
   let results = [];
-  if (idea && readerPanel === "search") {
+  if (readerPanel !== "search") stopPdfScan();
+  if (idea?.photo && bookDocument.pdfDocument && readerPanel === "search") {
+    if (!idea.pdfHits) {
+      idea.pdfHits = [];
+      const controller = (idea.controller = new AbortController());
+      const update = ({ results, number, total, done, failed, finished }) => {
+        if (
+          controller.signal.aborted ||
+          ideaSearch !== idea ||
+          parsed !== bookDocument ||
+          route !== "reader" ||
+          readerPanel !== "search"
+        ) {
+          if (ideaSearch === idea) stopPdfScan();
+          else controller.abort();
+          return;
+        }
+        const changed =
+          idea.pdfHits.length !== results.length ||
+          idea.pdfHits.some((hit, i) => hit !== results[i]);
+        idea.pdfHits = results.slice();
+        const exact = results.filter((r) => r.exact);
+        if (finished) {
+          idea.controller = null;
+          if (exact.length) idea.pdfHits = exact;
+          idea.status =
+            (exact.length > 1
+              ? "El texto se repite. Elige la página."
+              : exact.length
+                ? "Coinciden todas las palabras. Toca el pasaje para abrirlo."
+                : results.length
+                  ? "Coincidencia aproximada. Revisa el pasaje."
+                  : "No se encontró el párrafo.") +
+            (failed ? " No se pudieron revisar todas las páginas." : "");
+        } else
+          idea.status =
+            t("Reconociendo página") +
+            " " +
+            number +
+            " · " +
+            done +
+            " / " +
+            total;
+        const status = root.querySelector('#reader-panel [role="status"]');
+        if (changed || finished || !status) renderReaderPanel();
+        else status.textContent = idea.status;
+      };
+      queueMicrotask(() =>
+        scanPdf(bookDocument, query, {
+          signal: controller.signal,
+          update,
+          start: chapterIndex,
+        }).catch(() =>
+          update({ results: idea.pdfHits, finished: true, failed: 1 }),
+        ),
+      );
+    }
+    results = idea.pdfHits;
+  } else if (idea && readerPanel === "search") {
     if (!idea.busy) {
       const visit = (chapter, index) => {
         if (
@@ -2291,6 +2362,7 @@ async function renderReaderPanel() {
   }
   if (
     idea?.photo &&
+    !bookDocument.pdfDocument &&
     readerPanel === "search" &&
     idea.status !== "No se pudieron revisar todos los capítulos."
   ) {
@@ -2314,6 +2386,9 @@ async function renderReaderPanel() {
     query: readerQuery,
     results: readerResults,
     more: results.length > readerResultLimit,
+    pdf: !!bookDocument.pdfDocument,
+    imageOnly: bookDocument.hasText === false && !!bookDocument.pdfDocument,
+    scanning: !!idea?.controller,
     ideaStatus: idea?.status,
     ideaBusy: idea?.busy,
   });
@@ -2441,13 +2516,23 @@ function editAnnotation(annotation) {
   });
 }
 async function navigateAnchor(anchor) {
+  const anchorBook = parsed;
   const index = parsed?.chapters.findIndex(
     (chapter) => chapter.id === anchor.chapter,
   );
   if (index === undefined || index < 0) return;
   captureReading();
   chapterIndex = index;
-  if (parsed.pdfDocument && (anchor.end > anchor.start || anchor.quote))
+  stopPdfScan();
+  pdfMatch = anchor.boxes ? anchor : null;
+  if (pdfMatch) {
+    readerPanel = "";
+    if (library.preferences.pdfView === "text")
+      commit({
+        ...library,
+        preferences: { ...library.preferences, pdfView: "original" },
+      });
+  } else if (parsed.pdfDocument && (anchor.end > anchor.start || anchor.quote))
     commit({
       ...library,
       preferences: { ...library.preferences, pdfView: "text" },
@@ -2457,6 +2542,18 @@ async function navigateAnchor(anchor) {
   if (isOriginalPdf() || parsed.imageBook) {
     await verticalReader?.goTo(index);
     pdfReader?.restore({ fraction: 0 });
+    if (pdfMatch && pdfMatch === anchor) {
+      await pdfReader?.ready;
+      if (
+        anchorBook !== parsed ||
+        pdfMatch !== anchor ||
+        chapterIndex !== index
+      )
+        return;
+      root
+        .querySelector(".pdf-scan-hit")
+        ?.scrollIntoView({ block: "center", inline: "nearest" });
+    }
     captureReading();
     return;
   }
@@ -2659,7 +2756,29 @@ async function handleExtraAction(button) {
         invoke,
       );
       break;
+    case "stop-pdf-scan":
+      stopPdfScan();
+      renderReaderPanel();
+      break;
+    case "scan-pdf": {
+      if (!parsed?.pdfDocument) break;
+      clearTimeout(readerSearchTimer);
+      const fragment = pageFragment(readerQuery);
+      if (!fragment) {
+        notify(
+          "Escribe al menos cinco palabras seguidas para buscar en el escaneo.",
+          true,
+        );
+        break;
+      }
+      stopPdfScan();
+      readerQuery = fragment;
+      ideaSearch = { photo: true, status: "Preparando reconocimiento…" };
+      renderReaderPanel();
+      break;
+    }
     case "idea-search": {
+      stopPdfScan();
       if (!readerQuery.trim()) {
         root.querySelector("#reader-search")?.focus();
         break;
@@ -2688,6 +2807,7 @@ async function handleExtraAction(button) {
       break;
     }
     case "literal-search":
+      stopPdfScan();
       ideaSearch = null;
       renderReaderPanel();
       break;
@@ -3174,6 +3294,7 @@ root.addEventListener("input", (event) => {
     if (choose) choose.disabled = busy || !folderSource.trim();
   }
   if (event.target.id === "reader-search") {
+    stopPdfScan();
     ideaSearch = null;
     readerQuery = event.target.value;
     readerResultLimit = 100;

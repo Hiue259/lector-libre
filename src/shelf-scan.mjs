@@ -25,7 +25,7 @@ export function recognition() {
     if (typeof url === "string") URL.revokeObjectURL(url);
     rejectActive?.(Error("cancelled"));
   }
-  async function read(canvas, mode = 6) {
+  async function read(canvas, mode = 6, positions = false) {
     if (closed) throw Error();
     const { width, height } = canvas,
       pixels = canvas.getContext("2d").getImageData(0, 0, width, height).data;
@@ -45,7 +45,9 @@ export function recognition() {
         if (data.error) reject(Error(data.error));
         else resolve(data);
       };
-      worker.postMessage({ pixels, width, height, mode }, [pixels.buffer]);
+      worker.postMessage({ pixels, width, height, mode, positions }, [
+        pixels.buffer,
+      ]);
     });
   }
   return { read, close };

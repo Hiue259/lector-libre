@@ -1,4 +1,4 @@
-# Libros físicos y digitales · Prueba 9
+# Libros físicos y digitales · Prueba 10
 
 ## Actualizar en Android
 
@@ -29,7 +29,16 @@ La estimación reparte el avance por capítulos o páginas digitales. Si las edi
 3. Revisa las palabras reconocidas. Selecciona al menos cinco palabras consecutivas, preferiblemente una frase distintiva. Sin selección se utiliza el texto completo hasta 48 palabras. Para textos más largos se toman las 48 centrales.
 4. Pulsa **Guardar ficha y buscar párrafo**. La aplicación guarda la ficha física y abre el buscador digital. Toca el resultado para ir al pasaje resaltado. Si se repite, compara los capítulos. Si aparece una coincidencia aproximada, revisa las palabras.
 
-La lectura de la foto utiliza el modelo de español de Tesseract en el dispositivo. La búsqueda compara palabras en orden, admite errores de reconocimiento y conserva las posiciones del texto digital. Ignora mayúsculas, tildes y puntuación. Se muestran hasta 50 resultados. Requiere texto extraíble y una redacción similar entre ediciones. No traduce el párrafo ni convierte un PDF de solo imágenes.
+La lectura de la foto utiliza el modelo de español de Tesseract en el dispositivo. La búsqueda compara palabras en orden, admite errores de reconocimiento y conserva las posiciones del texto digital. Ignora mayúsculas, tildes y puntuación. Se muestran hasta 50 resultados. La redacción de ambas ediciones debe ser parecida. La búsqueda no traduce el párrafo.
+
+## Buscar en un PDF escaneado
+
+- **Desde el libro físico**. Vincula el PDF y usa **Encontrar párrafo por foto**. Al pulsar **Guardar ficha y buscar párrafo**, se inicia el reconocimiento de las páginas que lo necesitan.
+- **Desde el PDF**. Abre **Herramientas de lectura → Buscar**, escribe al menos cinco palabras consecutivas y pulsa **Buscar en páginas escaneadas**. Si ya ves el botón **Buscar**, puedes abrirlo directamente.
+- **Para leer el resultado**. La búsqueda comienza en la página abierta, sigue hasta el final y vuelve al principio. Puedes tocar un resultado sin esperar a que termine. Si se reconoció el texto en la imagen, el lector resalta las palabras sobre la página original. Revisa la coincidencia antes de seguir, especialmente si el texto se repite.
+- **Para interrumpirla**. Usa **Detener reconocimiento**. Se conservan los resultados parciales en el panel. Una nueva búsqueda puede reutilizar hasta 60 páginas reconocidas mientras el PDF siga abierto.
+
+El reconocimiento se ejecuta en el dispositivo, una página a la vez. Puede tardar en libros largos. En páginas con 20 palabras extraíbles o más se usa el texto integrado, por lo que una capa de texto defectuosa puede impedir encontrar el pasaje. En las demás se analiza la imagen si falta una coincidencia exacta. El modelo está preparado para español. Los escaneos torcidos, borrosos o con varias columnas pueden dar errores. Esta función no modifica el PDF ni habilita la narración automática de las imágenes.
 
 ## Encontrar una cita
 
@@ -37,7 +46,7 @@ La lectura de la foto utiliza el modelo de español de Tesseract en el dispositi
 2. Selecciona la frase y pulsa **Guardar y buscar cita en el digital**. Si no seleccionas nada, se utiliza la última línea. Se toman hasta 500 caracteres. La aplicación guarda la ficha y abre la búsqueda literal del lector.
 3. Si recuerdas la idea pero no las palabras exactas, escribe una descripción breve y pulsa **Buscar por idea**. Prueba con *nostalgia* para encontrar pasajes sobre recuerdos. Toca un resultado para ir al texto. **Búsqueda literal** vuelve al modo habitual.
 
-La búsqueda recorre el libro digital abierto, incluso capítulos que no hayas leído. Puede mostrar adelantos. Solo encuentra texto extraíble. Los resultados por idea son aproximados y se muestran hasta 50 pasajes reales. Con Ollama activo en el mismo dispositivo, la consulta solicita palabras relacionadas a Qwen3 4B. Sin sugerencias del modelo, el lector usa ejemplos de 30 temas en español y coincidencias de palabras cercanas. No necesita conectarse a la PC para esta última opción.
+La búsqueda recorre el libro digital abierto, incluso capítulos que no hayas leído. Puede mostrar adelantos. La búsqueda literal y por idea usa texto extraíble. Para imágenes emplea **Buscar en páginas escaneadas**. Los resultados por idea son aproximados y se muestran hasta 50 pasajes reales. Con Ollama activo en el mismo dispositivo, la consulta solicita palabras relacionadas a Qwen3 4B. Sin sugerencias del modelo, el lector usa ejemplos de 30 temas en español y coincidencias de palabras cercanas. No necesita conectarse a la PC para esta última opción.
 
 ## Organizar por autor, saga o género
 
