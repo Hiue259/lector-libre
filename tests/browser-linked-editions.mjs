@@ -186,6 +186,16 @@ try {
     await ph.getByLabel("Número en la saga (opcional)").inputValue(),
     "2",
   );
+  const paper = ph.locator("input[name=page]");
+  const resume = ph.getByRole("button", {
+    name: "Guardar y continuar desde el papel",
+  });
+  assert.equal(await resume.isVisible(), false);
+  await ph.locator("input[name=total]").fill("400");
+  await paper.fill("401");
+  assert.equal(await resume.isVisible(), false);
+  await paper.fill("100");
+  assert.equal(await resume.isVisible(), true);
   await ph.getByText("Diario y citas", { exact: true }).click();
   await ph.getByLabel("Citas", { exact: true }).fill("Otro café");
   await click("Guardar y buscar cita en el digital");
@@ -246,6 +256,28 @@ try {
       .locator("dialog.ph")
       .screenshot({ path: process.env.PH_SHOTS + "/Vinculo.png" });
   await ph.locator(".ph-item").click();
+  assert.equal(await paper.inputValue(), "100");
+  await click("Usar página estimada");
+  assert.ok(Number(await paper.inputValue()) >= 200);
+  await paper.fill("100");
+  if (process.env.PH_SHOTS) {
+    await resume.scrollIntoViewIfNeeded();
+    await ph.screenshot({ path: process.env.PH_SHOTS + "/Avance.png" });
+  }
+  await paper.fill("60");
+  await ph.getByText("Sesión de lectura", { exact: true }).click();
+  await ph.getByLabel("Páginas leídas", { exact: true }).fill("40");
+  await resume.click();
+  await page.waitForFunction(
+    () => document.querySelector("#chapter")?.value === "0",
+  );
+  await page.waitForFunction(
+    () => Math.abs(document.querySelector("#book-progress")?.value - 25) < 5,
+  );
+  await page.locator('[data-action="back"]').first().click();
+  await page.locator('[data-action="physical-books"]').click();
+  await ph.locator(".ph-item").click();
+  assert.equal(await paper.inputValue(), "100");
   await click("Guardar y abrir edición digital");
   await page.locator(".reader-footer").waitFor();
   assert.deepEqual(errors, []);

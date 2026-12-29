@@ -1058,7 +1058,7 @@ function scanDocuments() {
     },
   });
 }
-async function openBook(id, phrase = "") {
+async function openBook(id, phrase = "", paperProgress = null) {
   if (busy) return;
   const openStarted = performance.now();
   captureReading();
@@ -1116,7 +1116,22 @@ async function openBook(id, phrase = "") {
       0,
       parsed.chapters.findIndex((c) => c.id === book.locator?.chapter),
     );
+    let locator = book.locator;
+    if (paperProgress !== null) {
+      const position = paperProgress * parsed.chapters.length;
+      chapterIndex = Math.min(Math.floor(position), parsed.chapters.length - 1);
+      locator = {
+        chapter: parsed.chapters[chapterIndex].id,
+        fraction: position - chapterIndex,
+      };
+      readerPanel = "";
+      readerQuery = "";
+    }
     await parsed.ensureChapter?.(chapterIndex);
+    if (paperProgress !== null)
+      await commit(
+        markRead(library, current, { progress: paperProgress, locator }),
+      );
     if (
       parsed.pdfDocument &&
       parsed.hasText === null &&
@@ -1144,7 +1159,7 @@ async function openBook(id, phrase = "") {
         })
         .catch(() => {});
     (verticalReader ?? readerPagination ?? pdfReader)?.restore(
-      book.locator ?? { fraction: 0 },
+      locator ?? { fraction: 0 },
     );
     captureReading();
   } catch (e) {

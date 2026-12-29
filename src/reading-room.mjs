@@ -220,9 +220,80 @@ export function bookTools({
       "ph-note",
       t("Selecciona una frase en Citas o se buscará la última línea."),
     );
+    const progressNote = el("p", "ph-note");
+    progressNote.setAttribute("role", "status");
+    const copy = button("Usar página estimada", () => {
+      const page = estimate();
+      if (page === null) return;
+      form.elements.page.value = page;
+      form.elements.page.dispatchEvent(new Event("input"));
+    });
+    const resume = button("Guardar y continuar desde el papel", () => {
+      if (!form.reportValidity() || !validPage()) return;
+      openDigital(m.link, "", { fromPaper: true });
+    });
+    const controls = el("div", "ph-row");
+    controls.append(copy, resume);
+    info.append(progressNote, controls);
+    const linked = () => digital.find((b) => b.id === m.link);
+    function validPage() {
+      return (
+        Number.isInteger(book.total) &&
+        Number.isInteger(book.page) &&
+        book.page > 0 &&
+        book.page <= book.total
+      );
+    }
+    function estimate() {
+      const d = linked();
+      if (
+        d?.lastReadAt == null ||
+        !Number.isFinite(d.progress) ||
+        !Number.isInteger(book.total) ||
+        book.total < 1
+      )
+        return null;
+      return Math.min(
+        book.total,
+        Math.max(0, Math.round(d.progress * book.total)),
+      );
+    }
+    function updateProgress() {
+      const d = linked();
+      progressNote.hidden = controls.hidden = !d;
+      if (!d) return;
+      const page = estimate();
+      copy.hidden = page === null;
+      copy.disabled = page === book.page;
+      resume.hidden = !validPage();
+      const digitalLabel =
+        d.lastReadAt == null
+          ? t("Digital sin empezar")
+          : t("Digital") + " " + Math.round(d.progress * 100) + " %";
+      progressNote.textContent =
+        digitalLabel +
+        (page === null ? "" : " · " + t("Página estimada") + " " + page) +
+        ". " +
+        (!book.total
+          ? t("Indica el total de páginas para comparar el avance.")
+          : validPage()
+            ? t("Papel") +
+              " " +
+              book.page +
+              " / " +
+              book.total +
+              ". " +
+              t(
+                "Continuar desde el papel cambia la posición digital. Las páginas pueden variar según la edición.",
+              )
+            : t("Indica tu página actual para continuar en el digital."));
+    }
+    for (const name of ["page", "total"])
+      form.elements[name].addEventListener("input", updateProgress);
     form.append(open);
     function connect() {
       const d = digital.find((b) => b.id === m.link);
+      updateProgress();
       open.hidden = search.hidden = note.hidden = !d;
       if (!d) return;
       const fill = (k, v) => {
@@ -341,6 +412,7 @@ export function bookTools({
     if (book.total) {
       book.page = Math.min(book.total, book.page + pages);
       form.elements.page.value = book.page;
+      form.elements.page.dispatchEvent(new Event("input"));
     }
     pages = seconds = 0;
     count.value = "0";
