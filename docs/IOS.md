@@ -1,13 +1,13 @@
-# Lector Libre para iPhone y iPad · Prueba 12
+# Lector Libre para iPhone y iPad · 0.12.6
 
 **Para instalar en tu iPhone o iPad necesitas un Mac, Xcode y tu propia firma.** No hay una APK ni una instalación directa desde Safari para iOS.
 
 ## Elige el archivo
 
-- [Código para generar el proyecto de Xcode](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6-scan.12-multiplataforma/Lector-libre-0.12.6-iOS-Xcode.zip). Descarga y extrae el ZIP en tu Mac. Incluye el lector, la estantería y los recursos para reconocer texto en español. Sigue los pasos de preparación de esta página.
-- [Aplicación para el simulador de iOS en Mac con Apple Silicon](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6-scan.12-multiplataforma/Lector-libre-0.12.6-iOS-Simulator.zip). Abre Simulator desde Xcode, inicia un dispositivo simulado y arrastra la aplicación descomprimida a la ventana del simulador. Este archivo solo sirve para el simulador.
+- [Código para generar el proyecto de Xcode](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6/Lector-Libre-0.12.6-iOS-Xcode.zip). Descarga y extrae el ZIP en tu Mac. Incluye el lector, la estantería y los recursos para reconocer texto en español. Sigue los pasos de preparación de esta página.
+- [Aplicación para el simulador de iOS en Mac con Apple Silicon](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6/Lector-Libre-0.12.6-iOS-Simulator.zip). Abre Simulator desde Xcode, inicia un dispositivo simulado y arrastra la aplicación descomprimida a la ventana del simulador. Este archivo solo sirve para el simulador.
 
-GitHub verificó la [compilación para el simulador](https://github.com/darckartss19/lector-libre/actions/runs/52538918512). Queda pendiente probar la aplicación en un dispositivo físico. [Comprobar las sumas SHA-256](https://github.com/darckartss19/lector-libre/releases/tag/v0.12.6-scan.12-multiplataforma).
+GitHub verificó la [compilación para el simulador](https://github.com/darckartss19/lector-libre/actions/runs/52538918512). [Comprobar las sumas SHA-256](https://github.com/darckartss19/lector-libre/releases/tag/v0.12.6).
 
 ## Preparar en tu Mac
 
@@ -35,18 +35,8 @@ Apple limita la duración del aprovisionamiento gratuito; tendrás que renovar l
 instalación desde Xcode cuando caduque. No requiere contratar un plan para esta
 prueba personal. Consulta las [condiciones de prueba de Apple](https://developer.apple.com/help/account/basics/about-your-developer-account).
 
-## Alcance de esta preparación
+## Alcance de la versión
 
-Se mantiene la interfaz móvil compartida y se prepara iOS 15 o posterior. La voz
-nativa, la búsqueda de todo el almacenamiento y Drive no están disponibles en
-iOS. La importación, el guardado de imágenes y copias, las áreas seguras y la
-lectura con una biblioteca real deben probarse en el dispositivo antes de ofrecer
-una versión de iOS al público. No se declara paridad con Windows o Android.
-
-El workflow `iOS preparation` comprueba la generación del proyecto y compila para
-el simulador Apple Silicon, sin certificados ni credenciales de Apple. Conserva
-por separado el código para Xcode y el binario de simulador. El resultado de ese
-workflow determina si la compilación queda comprobada; generar un proyecto por
-sí solo no confirma que la app funcione en el teléfono.
+La distribución para iPhone y iPad incluye el código para Xcode y la aplicación de simulador. En el dispositivo necesitas tu propia firma. La voz nativa, la búsqueda de todo el almacenamiento y Drive siguen desactivadas en iOS.
 
 Referencia técnica: [Tauri para iOS](https://v2.tauri.app/start/prerequisites/#ios).

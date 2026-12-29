@@ -2,27 +2,27 @@
 
 **¿En qué párrafo te quedaste?** Fotografía la página de tu libro de papel. Lector Libre busca el pasaje en tu copia digital y, en Android y Windows, te lo lee en voz alta desde ahí.
 
-**[Android](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6-scan.12/Lector-Libre-0.12.6-scan.12-arm64.apk) · [Windows](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6-scan.12/Lector-Libre-Windows-x64.zip) · [Mac](#descargas) · [Linux](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6-scan.12-multiplataforma/lector-libre_0.12.6-scan.12_amd64.deb) · [iOS](docs/IOS.md)**
+**[Android](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6/Lector-Libre-0.12.6-Android-arm64.apk) · [Windows](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6/Lector-Libre-0.12.6-Windows-x64.zip) · [Mac](#descargas) · [Linux](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6/lector-libre_0.12.6_amd64.deb) · [iOS](docs/IOS.md)**
 
 ![Siete novelas y colecciones de Sherlock Holmes en la estantería de Lector Libre, con acabado de nogal y luces](docs/imagenes/repisa.png)
 
 ## Descargas
 
-**Vista previa 0.12.6 · Prueba 12**　Gratis, de código abierto y sin cuenta obligatoria.
+**[Versión estable 0.12.6](https://github.com/darckartss19/lector-libre/releases/tag/v0.12.6)**　Gratis, de código abierto y sin cuenta obligatoria.
 
 | Descarga | Qué necesitas |
 | --- | --- |
-| **[Android · APK](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6-scan.12/Lector-Libre-0.12.6-scan.12-arm64.apk)** | Teléfono o tableta ARM64 con Android 7 o posterior. Abre la APK y busca **Lector Libre Escáner**. |
-| **[Windows · ZIP](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6-scan.12/Lector-Libre-Windows-x64.zip)** | Windows de 64 bits. Extrae la carpeta y abre `lector-libre.exe`. |
-| **[Mac M1 o posterior](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6-scan.12-multiplataforma/Lector-Libre-0.12.6-scan.12-Apple-Silicon.dmg)** | macOS 12 o posterior con Apple Silicon. Abre el DMG y arrastra la app a Aplicaciones. |
-| **[Mac Intel](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6-scan.12-multiplataforma/Lector-Libre-0.12.6-scan.12-Intel.dmg)** | macOS 12 o posterior con Intel. Comprueba el procesador en **Acerca de este Mac**. |
-| **[Linux · DEB](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6-scan.12-multiplataforma/lector-libre_0.12.6-scan.12_amd64.deb)** | x86_64 con glibc 2.39 o posterior. [Cómo instalar](docs/LINUX.md) |
-| **[MEmu · APK](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6-scan.12-multiplataforma/Lector-Libre-0.12.6-scan.12-MEmu.apk)** | Emulador Android x86 o x86_64. Instala la APK dentro del emulador. |
+| **[Android · APK](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6/Lector-Libre-0.12.6-Android-arm64.apk)** | Teléfono o tableta ARM64 con Android 7 o posterior. Abre la APK y busca **Lector Libre Escáner**. |
+| **[Windows · ZIP](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6/Lector-Libre-0.12.6-Windows-x64.zip)** | Windows de 64 bits. Extrae la carpeta y abre `lector-libre.exe`. |
+| **[Mac M1 o posterior](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6/Lector-Libre-0.12.6-macOS-Apple-Silicon.dmg)** | macOS 12 o posterior con Apple Silicon. Abre el DMG y arrastra la app a Aplicaciones. |
+| **[Mac Intel](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6/Lector-Libre-0.12.6-macOS-Intel.dmg)** | macOS 12 o posterior con Intel. Comprueba el procesador en **Acerca de este Mac**. |
+| **[Linux · DEB](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6/lector-libre_0.12.6_amd64.deb)** | x86_64 con glibc 2.39 o posterior. [Cómo instalar](docs/LINUX.md) |
+| **[MEmu · APK](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6/Lector-Libre-0.12.6-MEmu.apk)** | Emulador Android x86 o x86_64. Instala la APK dentro del emulador. |
 | [iPhone y iPad](docs/IOS.md) | Requiere un Mac, Xcode y firma propia. Aún no hay instalación directa. |
 
-**¿Ya usas Lector Libre?** Antes de actualizar, guarda el ZIP de tu biblioteca digital y usa **Exportar estante** para conservar las fotos de los ejemplares físicos. En Android, la prueba del escáner se instala por separado de la edición original. Conserva la anterior hasta comprobar tus copias.
+**¿Ya usas Lector Libre?** Antes de actualizar, guarda el ZIP de tu biblioteca digital y usa **Exportar estante** para conservar las fotos de los ejemplares físicos. En Android, la edición del escáner se instala por separado de la edición original. Conserva la anterior hasta comprobar tus copias. Si ya instalaste la compilación `scan.12`, tienes los mismos archivos y puedes seguir usándolos.
 
-[Guía de la prueba 12](docs/escaneo/Portadas-y-estantes.md) · [Versiones anteriores](https://github.com/darckartss19/lector-libre/releases) · [Firmas y verificación](#antes-de-instalar)
+[Guía de lectura y escaneo](docs/escaneo/Portadas-y-estantes.md) · [Versiones anteriores](https://github.com/darckartss19/lector-libre/releases) · [Firmas y verificación](#antes-de-instalar)
 
 ## Del papel al audio
 
@@ -51,7 +51,7 @@ Imagina que cierras *El signo de los cuatro* para salir de casa. Tienes el PDF e
 
 ## Antes de instalar
 
-Estas compilaciones son de prueba. Android usa una firma de desarrollo, Windows se distribuye sin firma comercial y los DMG de Mac tienen firma local sin notarización de Apple. Consulta las [instrucciones de Mac](docs/MACOS.md) y las sumas SHA-256 de [Android y Windows](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6-scan.12/SHA256.txt) y [las demás descargas](https://github.com/darckartss19/lector-libre/releases/tag/v0.12.6-scan.12-multiplataforma).
+Android usa una firma de desarrollo, Windows se distribuye sin firma comercial y los DMG de Mac tienen firma local sin notarización de Apple. Consulta las [instrucciones de Mac](docs/MACOS.md) y las [sumas SHA-256 para todas las descargas](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6/SHA256.txt).
 
 **Voz y reconocimiento.** La narración usa voces instaladas en Windows y Android. Mac y Linux todavía no tienen voz nativa. El reconocimiento de texto está preparado para español y puede equivocarse con poca luz o varias columnas. En Android, mantén abierta la app mientras reconoce las páginas. Bloquear la pantalla puede interrumpir esa preparación.
 

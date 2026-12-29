@@ -2,10 +2,10 @@
 
 En el menú Apple, abre **Acerca de este Mac** para identificar el procesador. Necesitas macOS 12 o posterior.
 
-- [Apple Silicon, M1 o posterior · Prueba 12](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6-scan.12-multiplataforma/Lector-Libre-0.12.6-scan.12-Apple-Silicon.dmg)
-- [Intel · Prueba 12](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6-scan.12-multiplataforma/Lector-Libre-0.12.6-scan.12-Intel.dmg)
+- [Apple Silicon, M1 o posterior · 0.12.6](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6/Lector-Libre-0.12.6-macOS-Apple-Silicon.dmg)
+- [Intel · 0.12.6](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6/Lector-Libre-0.12.6-macOS-Intel.dmg)
 
-La prueba 12 incorpora la estantería física, la búsqueda en páginas escaneadas y el enlace de ejemplares de papel con archivos digitales. La lectura en voz alta y la sincronización con Drive siguen desactivadas en Mac. [Guía de uso](escaneo/Portadas-y-estantes.md) · [Sumas SHA-256](https://github.com/darckartss19/lector-libre/releases/tag/v0.12.6-scan.12-multiplataforma)
+La versión 0.12.6 incorpora la estantería física, la búsqueda en páginas escaneadas y el enlace de ejemplares de papel con archivos digitales. La lectura en voz alta y la sincronización con Drive siguen desactivadas en Mac. [Guía de uso](escaneo/Portadas-y-estantes.md) · [Sumas SHA-256](https://github.com/darckartss19/lector-libre/releases/tag/v0.12.6)
 
 ## Instalar
 
@@ -34,8 +34,7 @@ y la integridad de los DMG, y comprueba el arranque nativo y del frontend en cad
 arquitectura. Conserva los instaladores y sus SHA256 como artefactos durante 14 días.
 No usa certificados privados ni publica releases automáticamente.
 
-La prueba de arranque no sustituye comprobar importación, lectura y exportación de
-citas en una Mac física. La suite de estabilidad de navegador de 0.12.6 tiene un
+La suite de estabilidad de navegador de 0.12.6 tiene un
 fallo de desplazamiento ya registrado; este workflow de empaquetado no lo corrige
 ni declara que toda la auditoría esté aprobada.
 

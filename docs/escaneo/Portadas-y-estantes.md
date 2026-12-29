@@ -1,8 +1,8 @@
-# Libros físicos y digitales · Prueba 12
+# Libros físicos y digitales · 0.12.6
 
 ## Actualizar en Android
 
-1. En la prueba anterior, usa **Exportar estante** o **Copia cifrada** y guarda el archivo fuera de la aplicación. El ZIP de la biblioteca digital no incluye las fotos de los libros físicos.
+1. En la versión anterior, usa **Exportar estante** o **Copia cifrada** y guarda el archivo fuera de la aplicación. El ZIP de la biblioteca digital no incluye las fotos de los libros físicos.
 2. Abre la APK ARM64 en el teléfono y elige **Actualizar**. Conserva la instalación anterior. Si Android rechaza la actualización, no desinstales ni borres datos.
 3. Abre **Lector Libre Escáner → Libros físicos**. Elige un libro. Con **Ampliar** puedes girarlo y revisar los detalles de cada cara.
 
@@ -107,7 +107,7 @@ La búsqueda en internet solo está disponible para la portada. Elegir una edici
 - **Solo estante** oculta los controles principales. **Ver controles** los recupera. **Ocultar adornos** despeja los libros sin borrar la decoración.
 - En el contador, el primer número corresponde a los libros que cumplen los filtros y el segundo al total del perfil.
 
-## Límites de la prueba
+## Límites del reconocimiento
 
 La foto se procesa localmente. Solo se consulta el catálogo al pulsar el botón de búsqueda. El reconocimiento de letras usa el modelo de Tesseract. En **Luz y nitidez con IA**, una red neuronal local estima cuánto ajustar el brillo de cada píxel a partir de sus ocho vecinos. El ajuste tiene un límite de 32 niveles antes de corregir la exposición. Funciona sin conexión y sin Ollama. Compara las letras pequeñas antes de guardar. Puede suavizar detalles o acentuar bordes y no recupera información perdida por completo. Las portadas se guardan como JPEG de hasta 1000 × 1500 píxeles, sin ampliar un archivo de menor resolución.
 
@@ -116,4 +116,4 @@ La demostración HTML y las aplicaciones nativas guardan sus colecciones por sep
 
 ## Comprobación del modelo
 
-El archivo scripts/train-cover.py reproduce el entrenamiento con NumPy y Pillow. Se usaron 240 imágenes sintéticas con trazos, figuras y texto, más 45 distintas para la evaluación. En estas últimas, el error cuadrático medio de luminancia bajó de 247,53 a 185,43 antes de corregir la exposición. Esta cifra mide el filtro en datos sintéticos y no predice el resultado en una foto concreta. Falta probarlo en un teléfono real.
+El archivo scripts/train-cover.py reproduce el entrenamiento con NumPy y Pillow. Se usaron 240 imágenes sintéticas con trazos, figuras y texto, más 45 distintas para la evaluación. En estas últimas, el error cuadrático medio de luminancia bajó de 247,53 a 185,43 antes de corregir la exposición. Esta cifra mide el filtro en datos sintéticos y no predice el resultado en una foto concreta.

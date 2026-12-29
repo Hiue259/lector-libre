@@ -1,6 +1,8 @@
 # Cambios
 
-## 0.12.6 · Pruebas del escáner 2 a 12
+## 0.12.6 · Versión estable
+
+[Descargas verificadas](https://github.com/darckartss19/lector-libre/releases/tag/v0.12.6) · [Registro de validación](VALIDACION.md)
 
 - Estanterías por autor, género, saga y ubicación. Vista de contraportadas y ajustes de luz y nitidez en las seis caras del ejemplar.
 - Enlace entre libro físico y digital, búsqueda de frases por idea o foto y reconocimiento de texto en PDF escaneados.

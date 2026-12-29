@@ -1,8 +1,8 @@
-# Lector Libre para Linux · Prueba 12
+# Lector Libre para Linux · 0.12.6
 
-[Descargar DEB para x86_64](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6-scan.12-multiplataforma/lector-libre_0.12.6-scan.12_amd64.deb) · [Sumas SHA-256](https://github.com/darckartss19/lector-libre/releases/tag/v0.12.6-scan.12-multiplataforma) · [Guía del estante físico](escaneo/Portadas-y-estantes.md)
+[Descargar DEB para x86_64](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6/lector-libre_0.12.6_amd64.deb) · [Sumas SHA-256](https://github.com/darckartss19/lector-libre/releases/tag/v0.12.6) · [Guía del estante físico](escaneo/Portadas-y-estantes.md)
 
-Esta prueba añade la organización por saga y autor, el enlace entre el ejemplar de papel y el archivo digital y la búsqueda en PDF escaneados. La compilación y el arranque se comprobaron en [Ubuntu 24.04](https://github.com/darckartss19/lector-libre/actions/runs/52535571586). Falta validar la experiencia en equipos físicos.
+Esta versión añade la organización por saga y autor, el enlace entre el ejemplar de papel y el archivo digital y la búsqueda en PDF escaneados. La compilación y el arranque se comprobaron en [Ubuntu 24.04](https://github.com/darckartss19/lector-libre/actions/runs/52535571586).
 
 En Linux, `platform_info` declara `speech: false` y `drive: false`. Este paquete
 no ofrece voz nativa ni sincronización con Google Drive. No contiene los motores,
@@ -17,13 +17,13 @@ WebKitGTK 4.1 de la distribución. Comprueba que tu equipo cumple los requisitos
 Desde la carpeta de descargas, calcula la suma del archivo y compárala con la de la publicación.
 
 ```sh
-sha256sum lector-libre_0.12.6-scan.12_amd64.deb
+sha256sum lector-libre_0.12.6_amd64.deb
 ```
 
 Si coincide, instala el paquete y abre el lector.
 
 ```sh
-sudo apt install ./lector-libre_0.12.6-scan.12_amd64.deb
+sudo apt install ./lector-libre_0.12.6_amd64.deb
 lector-libre
 ```
 
@@ -34,7 +34,7 @@ el candidato no incluye una firma de distribución del paquete.
 
 ## Construir sin modificar Windows/Android
 
-Requisitos: Linux x86_64, Node.js 22 o posterior, pnpm, Rust para
+Requisitos: Linux x86_64, Node.js 24, pnpm 11.25.0, Rust para
 `x86_64-unknown-linux-gnu`, compilador C/C++, Python 3, `pkg-config`, `dpkg-deb`
 y `readelf`. También hacen falta las cabeceras de GTK 3, WebKitGTK 4.1, OpenSSL,
 X11 y los demás requisitos Linux de Tauri 2.

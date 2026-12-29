@@ -1,4 +1,4 @@
-# Privacidad de la vista previa 0.12.5
+# Privacidad de Lector Libre 0.12.6
 
 La biblioteca, documentos importados, organización, notas, progreso y preferencias se guardan en este dispositivo. El lector conserva los archivos originales. Las copias ZIP se exportan al lugar que elijas.
 
@@ -16,7 +16,7 @@ Las citas, poemas y fondos personales del creador de imágenes se procesan en es
 
 Los controles multimedia y las notificaciones de lectura en Android usan el título genérico «Lectura en voz alta». El título del libro se conserva dentro de la aplicación para identificar la lectura y restaurar su posición.
 
-## Vista previa local de libros físicos
+## Biblioteca física local
 
 El OCR en español y el lector ISBN se ejecutan en el dispositivo. La foto del estante se procesa en memoria. Se guardan los recortes seleccionados en IndexedDB junto con los datos que registres. El estante general es visible. El ZIP digital no contiene estos registros. El borrado de datos de la aplicación o del navegador puede perderlos. Exporta una copia antes de cambiar de equipo.
 

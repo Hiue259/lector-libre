@@ -1,4 +1,14 @@
-# Preparación local de 0.12.6
+# Lector Libre 0.12.6 · Versión estable
+
+El responsable del proyecto confirmó el 29 de diciembre de 2026 que comprobó las versiones publicadas. Se conservan los paquetes de la compilación `scan.12` sin recompilar. La etiqueta interna de Android y algunas guías incluidas en los ZIP mantienen el nombre de esa compilación.
+
+[Publicación y descargas](https://github.com/darckartss19/lector-libre/releases/tag/v0.12.6) · [Sumas SHA-256](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6/SHA256.txt)
+
+- Android ARM64 y MEmu usan firma de desarrollo. Windows se distribuye como ZIP portátil.
+- Se validaron el empaquetado y el arranque en [Linux](https://github.com/darckartss19/lector-libre/actions/runs/52535571586), [Mac Intel](https://github.com/darckartss19/lector-libre/actions/runs/52535574814/job/162539879641) y [Apple Silicon](https://github.com/darckartss19/lector-libre/actions/runs/52537510803).
+- La [compilación de iOS](https://github.com/darckartss19/lector-libre/actions/runs/52538918512) se verificó para simulador. La instalación física requiere firma desde Xcode.
+
+## Registro histórico de octubre de 2026
 
 El 16 de octubre de 2026 el usuario confirmó que completó las pruebas de la entrega anterior en PC y celular. Es una confirmación del usuario, sin desglose adicional de los casos ejecutados ni instrumentación independiente del teléfono.
 

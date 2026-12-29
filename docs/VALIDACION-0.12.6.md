@@ -1,4 +1,6 @@
-# Preparación 0.12.6: estado de revisión
+# Revisión histórica de octubre de 2026
+
+Consulta el [estado de la versión estable](../VALIDACION.md).
 
 Fecha: 16 de octubre de 2026. Este código es un candidato de pruebas; no representa una nueva entrega estable ni una auditoría de seguridad completada.
 

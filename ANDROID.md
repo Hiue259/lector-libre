@@ -1,8 +1,8 @@
-# Lector Libre para Android · Prueba 12
+# Lector Libre para Android · 0.12.6
 
-[Descargar APK para teléfonos ARM64](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6-scan.12/Lector-Libre-0.12.6-scan.12-arm64.apk) · [Emulador MEmu y otras plataformas](README.md#descargas) · [Guía de escaneo y audio](docs/escaneo/Portadas-y-estantes.md)
+[Descargar APK para teléfonos ARM64](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6/Lector-Libre-0.12.6-Android-arm64.apk) · [Emulador MEmu y otras plataformas](README.md#descargas) · [Guía de escaneo y audio](docs/escaneo/Portadas-y-estantes.md)
 
-**Lector Libre Escáner** guarda sus propios datos y puede convivir con la edición original. Si actualizas una prueba del escáner, guarda primero el ZIP de la biblioteca digital y una copia del estante físico. Mantén instalada la versión anterior si Android rechaza la actualización. La sincronización con Google Drive está desactivada.
+**Lector Libre Escáner** guarda sus propios datos y puede convivir con la edición original. Si actualizas una versión del escáner, guarda primero el ZIP de la biblioteca digital y una copia del estante físico. Mantén instalada la versión anterior si Android rechaza la actualización. La sincronización con Google Drive está desactivada.
 
 ## Instalar y probar
 
@@ -20,4 +20,4 @@ Prueba EPUB, PDF y CBZ, lectura vertical, rotación, menú y botones inferiores.
 
 Configura JAVA_HOME, ANDROID_HOME y NDK_HOME. Instala las dependencias frontend y los destinos Rust aarch64-linux-android, x86_64-linux-android e i686-linux-android. Usa scripts/build-android.ps1 desde PowerShell. El script empaqueta APK release y admite Windows sin enlaces simbólicos; no cambia permisos del sistema.
 
-Los APK de esta vista previa están firmados con una identidad de desarrollo. Quien compile debe usar su propia clave; las claves de firma no se distribuyen en el repositorio.
+Los APK de esta versión están firmados con una identidad de desarrollo. Quien compile debe usar su propia clave; las claves de firma no se distribuyen en el repositorio.
