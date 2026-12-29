@@ -1,9 +1,13 @@
-# Preparación de iPhone y iPad con una cuenta gratuita
+# Lector Libre para iPhone y iPad · Prueba 12
 
-La instalación en el dispositivo queda pendiente de tu Mac y de la firma con tu
-propia cuenta de Apple. El ZIP de código prepara el proyecto de Xcode; no es un
-IPA firmado ni una descarga instalable desde Safari. El binario para simulador
-tampoco se puede instalar en un iPhone físico.
+**Para instalar en tu iPhone o iPad necesitas un Mac, Xcode y tu propia firma.** No hay una APK ni una instalación directa desde Safari para iOS.
+
+## Elige el archivo
+
+- [Código para generar el proyecto de Xcode](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6-scan.12-multiplataforma/Lector-libre-0.12.6-iOS-Xcode.zip). Descarga y extrae el ZIP en tu Mac. Incluye el lector, la estantería y los recursos para reconocer texto en español. Sigue los pasos de preparación de esta página.
+- [Aplicación para el simulador de iOS en Mac con Apple Silicon](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6-scan.12-multiplataforma/Lector-libre-0.12.6-iOS-Simulator.zip). Abre Simulator desde Xcode, inicia un dispositivo simulado y arrastra la aplicación descomprimida a la ventana del simulador. Este archivo solo sirve para el simulador.
+
+GitHub verificó la [compilación para el simulador](https://github.com/darckartss19/lector-libre/actions/runs/52538918512). Queda pendiente probar la aplicación en un dispositivo físico. [Comprobar las sumas SHA-256](https://github.com/darckartss19/lector-libre/releases/tag/v0.12.6-scan.12-multiplataforma).
 
 ## Preparar en tu Mac
 
