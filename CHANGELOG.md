@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.12.6 · Pruebas del escáner 2 a 12
+
+- Estanterías por autor, género, saga y ubicación. Vista de contraportadas y ajustes de luz y nitidez en las seis caras del ejemplar.
+- Enlace entre libro físico y digital, búsqueda de frases por idea o foto y reconocimiento de texto en PDF escaneados.
+- En Android y Windows, lectura de una foto y narración desde el pasaje elegido. El reconocimiento continúa mientras suena la primera página legible.
+- [Descargas por plataforma](README.md#descargas) y [guía de uso](docs/escaneo/Portadas-y-estantes.md).
+
 ## 0.12.6 — selección visual de fondos
 
 - Retirado el selector de Fondo duplicado: colores y fotografías se eligen desde las miniaturas, con categorías y selección por teclado.

@@ -1,12 +1,14 @@
-# Lector libre para Android 0.12.4
+# Lector Libre para Android · Prueba 12
 
-Vista previa pública con lectura y biblioteca local. **Google Drive está desactivado y se ofrecerá en una versión futura.**
+[Descargar APK para teléfonos ARM64](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6-scan.12/Lector-Libre-0.12.6-scan.12-arm64.apk) · [Emulador MEmu y otras plataformas](README.md#descargas) · [Guía de escaneo y audio](docs/escaneo/Portadas-y-estantes.md)
 
-[Descargar Android y MEmu 0.12.4](https://github.com/darckartss19/lector-libre/releases/tag/v0.12.4). Esta versión ajusta las diez paletas y sus colores de página, conserva las correcciones de respaldo y voz de 0.12.3 y respeta reducir movimiento también en horizontal. Las portadas no se elevan al tocarlas.
+**Lector Libre Escáner** guarda sus propios datos y puede convivir con la edición original. Si actualizas una prueba del escáner, guarda primero el ZIP de la biblioteca digital y una copia del estante físico. Mantén instalada la versión anterior si Android rechaza la actualización. La sincronización con Google Drive está desactivada.
 
 ## Instalar y probar
 
-Descarga Android-arm64 para teléfonos de 64 bits; usa MEmu para x86/x86_64. El mínimo declarado es Android 7.0. Actualiza Android System WebView. Instala una actualización sobre la app anterior y conserva una copia ZIP de tu biblioteca.
+Necesitas Android 7 o posterior y Android System WebView actualizado. En teléfonos ARM64, abre la APK descargada. En MEmu, instala la APK para x86 o x86_64 dentro del emulador.
+
+En **Libros físicos**, pulsa **Escanear repisa** para catalogar los lomos. Para seguir una lectura desde una foto, abre la ficha, vincula tu copia digital y elige **Encontrar párrafo por foto**. Comprueba el fragmento y pulsa **Escuchar desde este párrafo**. Mantén abierta la aplicación mientras reconoce el texto de un PDF escaneado.
 
 En Añadir libros puedes elegir archivos o Buscar documentos. Si falta acceso en Android reciente, Buscar documentos abre el selector del sistema: elige una carpeta y confirma Usar esta carpeta. La búsqueda empieza automáticamente e incluye subcarpetas. Añadir carpeta también inicia la búsqueda al autorizarla. Las carpetas permitidas se recuerdan; si un permiso se retira, se solicita de nuevo. En Android 9 o anterior, el permiso antiguo de almacenamiento se solicita cuando sea necesario. Android moderno puede limitar algunas raíces o archivos de otras apps; autoriza una subcarpeta o usa Elegir archivos. El buscador encuentra archivos, no usa la cámara ni OCR. Las importaciones conservan los originales y reconocen los repetidos por SHA-256.
 

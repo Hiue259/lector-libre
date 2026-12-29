@@ -1,6 +1,8 @@
 # Lector Libre · Prueba del escáner de estanterías
 
-## Android · Prueba de escaneo del 24 de diciembre de 2026
+[Descargar la versión actual](../../README.md#descargas) · [Guía de estanterías, búsqueda y audio](Portadas-y-estantes.md)
+
+## Archivo histórico · Android · Prueba de escaneo del 24 de diciembre de 2026
 
 Se generó [Lector Libre Escáner 0.12.6-scan](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6-scan.1/Lector-Libre-Escaner-0.12.6-arm64.apk) para arm64-v8a con identificador org.lectorlibre.reader.scanpreview, biblioteca independiente y firma de desarrollo. El botón Cámara solicita una captura a la aplicación de cámara del sistema. Elegir foto permite probar una imagen guardada. El reconocimiento se ejecuta en el dispositivo.
 

@@ -1,9 +1,8 @@
-# Lector libre para Linux — vista previa 0.12.6
+# Lector Libre para Linux · Prueba 12
 
-El paquete Linux es un candidato de prueba de la versión 0.12.6. Permite usar
-la biblioteca, leer documentos sin conexión y crear imágenes con texto. No se
-declara una entrega estable: siguen abiertos los pendientes de desplazamiento,
-dependencias y auditoría profunda.
+[Descargar DEB para x86_64](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6-scan.12-multiplataforma/lector-libre_0.12.6-scan.12_amd64.deb) · [Sumas SHA-256](https://github.com/darckartss19/lector-libre/releases/tag/v0.12.6-scan.12-multiplataforma) · [Guía del estante físico](escaneo/Portadas-y-estantes.md)
+
+Esta prueba añade la organización por saga y autor, el enlace entre el ejemplar de papel y el archivo digital y la búsqueda en PDF escaneados. La compilación y el arranque se comprobaron en [Ubuntu 24.04](https://github.com/darckartss19/lector-libre/actions/runs/52535571586). Falta validar la experiencia en equipos físicos.
 
 En Linux, `platform_info` declara `speech: false` y `drive: false`. Este paquete
 no ofrece voz nativa ni sincronización con Google Drive. No contiene los motores,
@@ -13,19 +12,18 @@ predeterminada de Windows/Android no se modifican para generar el paquete.
 ## Instalar el `.deb`
 
 El paquete se prepara para **Linux x86_64 con glibc 2.39 o posterior**, GTK 3 y
-WebKitGTK 4.1 suministrados por la distribución. La compilación inicial en Debian
-13 aprobó la inspección del paquete; su última prueba gráfica quedó interrumpida
-por el límite de uso del entorno. El workflow de GitHub usa Ubuntu 24.04 y exige
-un arranque nuevo del binario extraído antes de ofrecerlo como artefacto.
-No se ha comprobado la instalación en Debian 12, ARM ni otras distribuciones.
-Un binario construido en una distribución reciente no garantiza compatibilidad
-con una anterior.
+WebKitGTK 4.1 de la distribución. Comprueba que tu equipo cumple los requisitos antes de instalar.
 
-Desde la carpeta que contiene el paquete y su archivo de suma:
+Desde la carpeta de descargas, calcula la suma del archivo y compárala con la de la publicación.
 
 ```sh
-sha256sum --check lector-libre_0.12.6_amd64.deb.sha256
-sudo apt install ./lector-libre_0.12.6_amd64.deb
+sha256sum lector-libre_0.12.6-scan.12_amd64.deb
+```
+
+Si coincide, instala el paquete y abre el lector.
+
+```sh
+sudo apt install ./lector-libre_0.12.6-scan.12_amd64.deb
 lector-libre
 ```
 
