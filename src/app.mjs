@@ -255,7 +255,8 @@ function releaseBook(force = false) {
   readerLoadGeneration++;
   searchGeneration++;
   clearReaderObserver();
-  previous.dispose?.().catch(() => {});
+  if (pdfStream?.source === previous) pdfStream.detached = true;
+  else previous.dispose?.().catch(() => {});
 }
 function coverMarkup(book, alt = "") {
   if (isLocalCover(book.cover))
@@ -1812,7 +1813,7 @@ function renderAudio() {
   }
   const book = library.books.find((b) => b.id === queue.bookId);
   bar.className = "audio-bar";
-  bar.innerHTML = `${icon("audio")}<div><strong data-content>${escape(book?.title ?? "Lectura con voz")}</strong><small>${voiceStatus === "playing" ? "Leyendo" : voiceStatus === "paused" ? "En pausa" : voiceStatus === "finished" ? "Lectura terminada" : "Preparando voz"} · ${escape(voices.find((v) => v.id === queue.voice)?.name ?? queue.voice)} · ${queue.rate}×</small></div><label class="sleep-timer-label">Temporizador<select id="sleep-timer">${[
+  bar.innerHTML = `${icon("audio")}<div><strong data-content>${escape(book?.title ?? "Lectura con voz")}</strong><small>${voiceStatus === "playing" ? (pdfStream?.waiting ? "Preparando página" : "Leyendo") : voiceStatus === "paused" ? "En pausa" : voiceStatus === "finished" ? "Lectura terminada" : "Preparando voz"} · ${escape(voices.find((v) => v.id === queue.voice)?.name ?? queue.voice)} · ${queue.rate}×</small></div><label class="sleep-timer-label">Temporizador<select id="sleep-timer">${[
     ["off", "Sin temporizador"],
     ["15", "15 minutos"],
     ["30", "30 minutos"],
@@ -1928,6 +1929,8 @@ function applyNativeAudio(state) {
     };
     saveVoicePoint(book.id, position);
   }
+  if (pdfStream?.running && state.hasProgram === false) cancelPdfStream();
+  if (pdfStream) pdfStream.waiting = state.reason === "buffering";
   queue = nativeAudioQueue(state);
   voiceStatus = state.status === "preview" ? "paused" : state.status;
   voicePreview = !!state.previewing;
@@ -1938,6 +1941,7 @@ function applyNativeAudio(state) {
     queue?.voice,
     queue?.rate,
     voiceStatus,
+    pdfStream?.waiting,
     sleepMode,
     voicePreview,
   ]);
@@ -2006,7 +2010,14 @@ async function speakNext() {
     notify("La voz se detuvo al terminar el capítulo.");
     return;
   }
+  if (pdfStream) pdfStream.waiting = !request;
   if (!request) {
+    if (pdfStream) {
+      voiceStatus = "playing";
+      checkpointSpeech();
+      renderAudio();
+      return;
+    }
     voiceStatus = "finished";
     if (sleepMode !== "off") await setSleepTimer("off");
     checkpointSpeech();
@@ -2030,7 +2041,23 @@ async function speakNext() {
     }
   }
 }
-async function playChapters(book, chapters, position, total) {
+let pdfStream = null;
+function cancelPdfStream() {
+  pdfStream?.controller.abort();
+  pdfStream = null;
+}
+async function appendPdfAudio(stream, page) {
+  if (pdfStream !== stream) return;
+  if (page) audioLayout.progress.add(page);
+  else pdfStream = null;
+  if (android) {
+    await nativeAudioCommand({ action: "append", streamId: stream.id, page });
+  } else if (queue) {
+    if (page) queue.chapters.push(page);
+    if (stream.waiting && voiceStatus === "playing") await speakNext();
+  }
+}
+async function playChapters(book, chapters, position, total, stream = null) {
   const voice = selectVoice(voices, library.preferences, book.language);
   if (!voice) {
     notify(
@@ -2051,6 +2078,8 @@ async function playChapters(book, chapters, position, total) {
     rate: library.preferences.rate ?? 1,
     position,
   };
+  cancelPdfStream();
+  pdfStream = stream;
   audioLayout = { id: book.id, progress: audioProgress(chapters, total) };
   if (android) {
     await invoke("mobile_speech", {
@@ -2059,6 +2088,7 @@ async function playChapters(book, chapters, position, total) {
     await nativeAudioCommand({
       action: "program",
       title: book.title,
+      ...(stream ? { streamId: stream.id } : {}),
       ...program,
     });
   } else {
@@ -2094,15 +2124,36 @@ async function startAudio(position = null) {
     source.pdfDocument &&
     (!chapters || chapters.some((ch) => !/\p{L}/u.test(ch.text)))
   ) {
-    const prepared = await preparePdfSpeech(source, target, t);
-    if (!prepared || source !== parsed || current !== book.id) return;
-    chapters = prepared.chapters;
-    if (!chapters.some((ch) => ch.text.trim()))
-      return notify(
-        "No se reconoció texto para escuchar en estas páginas.",
-        true,
-      );
-    if (prepared.unread) notify("Se omitirán las páginas sin texto legible.");
+    return preparePdfSpeech(
+      source,
+      target,
+      t,
+      async (stream, page) => {
+        if (source !== parsed || current !== book.id) return false;
+        const point =
+          target?.chapter === page.id
+            ? {
+                chapter: page.id,
+                offset: Math.min(page.text.length, target.offset),
+              }
+            : null;
+        try {
+          stream.running = await playChapters(
+            { ...book, language: source.language || book.language },
+            [page],
+            point,
+            source.chapters.length,
+            stream,
+          );
+          return stream.running;
+        } catch (error) {
+          if (pdfStream === stream) cancelPdfStream();
+          throw error;
+        }
+      },
+      appendPdfAudio,
+      notify,
+    );
   }
   if (target) {
     const start = chapters.find((ch) => ch.id === target.chapter);
@@ -2202,6 +2253,7 @@ async function pauseAudio() {
   }
 }
 async function stopAudio() {
+  cancelPdfStream();
   if (android) return nativeAudioCommand({ action: "stop" });
   if (queue) {
     queue.pause();

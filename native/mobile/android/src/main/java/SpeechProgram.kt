@@ -9,7 +9,23 @@ data class ReadingChunk(val chapter: String, val start: Int, val end: Int, val t
 class SpeechProgram(data: JSONObject) {
     val bookId = data.getString("bookId")
     val title = data.optString("title", "Lectura en voz alta").take(160)
-    val chapters: List<ReadingChapter>
+    val chapters: MutableList<ReadingChapter>
+    private val streamId = data.optString("streamId")
+    var pending = streamId.isNotBlank()
+        private set
+
+    fun append(command: JSONObject): Boolean {
+        if (!pending || command.optString("streamId") != streamId) return false
+        val page = command.optJSONObject("page")
+        if (page == null) {
+            pending = false
+        } else {
+            val id = page.getString("id")
+            require(id.isNotBlank() && chapters.none { it.id == id })
+            chapters.add(ReadingChapter(id, page.getString("text")))
+        }
+        return true
+    }
     var voice = data.getString("voice")
     var rate = data.optDouble("rate", 1.0).toFloat()
     var index = 0
@@ -20,7 +36,7 @@ class SpeechProgram(data: JSONObject) {
         require(bookId.matches(Regex("[a-f0-9]{64}")) && rate.isFinite() && rate in 0.5f..3f)
         val rows = data.getJSONArray("chapters")
         require(rows.length() > 0)
-        chapters = (0 until rows.length()).map { i ->
+        chapters = (0 until rows.length()).mapTo(mutableListOf<ReadingChapter>()) { i ->
             val chapter = rows.getJSONObject(i)
             ReadingChapter(chapter.getString("id"), chapter.getString("text"))
         }

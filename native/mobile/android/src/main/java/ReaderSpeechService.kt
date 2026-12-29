@@ -125,6 +125,9 @@ class ReaderSpeechService : Service() {
                     startReaderService()
                     playNext()
                 }
+                "append" -> {
+                    if (program?.append(command) == true && status == "playing" && reason == "buffering") playNext()
+                }
                 "resume" -> {
                     program?.let { p ->
                         p.voice = command.optString("voice", p.voice)
@@ -222,6 +225,11 @@ class ReaderSpeechService : Service() {
         val p = program ?: return
         if (deadline?.let { System.currentTimeMillis() >= it } == true) { pause("timer"); return }
         val next = p.next()
+        if (next == null && p.pending) {
+            status = "playing"; reason = "buffering"; chunk = null
+            persist(true); updateMedia()
+            return
+        }
         if (next == null) { pause("finished"); timer("off"); status = "finished"; persist(true); getSystemService(NotificationManager::class.java).cancel(NOTIFICATION); updateMedia(); return }
         if (sleepMode == "chapter" && sleepChapter != null && next.chapter != sleepChapter) {
             p.index = p.chapters.indexOfFirst { it.id == sleepChapter }

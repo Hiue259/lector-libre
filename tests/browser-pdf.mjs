@@ -94,6 +94,20 @@ await page.addInitScript(
             canImport: false,
           };
         if (command === "neural_catalog") return [];
+        if (
+          command === "speech_command" &&
+          args.command.text?.startsWith("La luna")
+        ) {
+          window.completeSpeech({
+            payload: { type: "completed", id: args.command.id },
+          });
+          window.waitedForPage = document
+            .querySelector("#audio-bar")
+            .textContent.includes("Preparando página");
+          if (window.pauseOnWait)
+            document.querySelector('[data-action="pause-audio"]').click();
+          return null;
+        }
         if (command === "speech_command")
           return args.command.action === "voices"
             ? [
@@ -108,7 +122,11 @@ await page.addInitScript(
         if (command === "speech_timer_status" || command === "speech_timer")
           return { deadline: null };
         if (command === "diagnostic_event") return;
-        if (command === "plugin:event|listen") return args.handler;
+        if (command === "plugin:event|listen") {
+          if (args.event === "speech-event")
+            window.completeSpeech = callbacks.get(args.handler);
+          return args.handler;
+        }
         throw Error("Unexpected command " + command);
       },
     };
@@ -374,8 +392,26 @@ try {
       .first()
       .screenshot({ path: process.env.PDF_SHOTS + "/Parrafo.png" });
   passed.push(current);
-  current = "Scanned PDF starts at the first page";
+  if (process.env.PAUSE_ON_WAIT)
+    await page.evaluate(() => (window.pauseOnWait = true));
+  current = "Scanned PDF starts at the first page and waits for the next";
   await page.locator('[data-action="start-audio"]').click();
+  if (process.env.PAUSE_ON_WAIT) {
+    await page.waitForFunction(() =>
+      document.querySelector("#audio-bar").textContent.includes("En pausa"),
+    );
+    assert.equal(
+      await page.evaluate(() =>
+        window.calls.some(
+          (c) =>
+            c.command === "speech_command" &&
+            c.args.command.text?.includes("La ventana"),
+        ),
+      ),
+      false,
+    );
+    await page.locator('[data-action="pause-audio"]').click();
+  }
   await page.waitForFunction(
     () =>
       window.calls.some(
@@ -387,6 +423,17 @@ try {
     null,
     { timeout: 45000 },
   );
+  await page.waitForFunction(
+    () =>
+      window.calls.some(
+        (c) =>
+          c.command === "speech_command" &&
+          c.args.command.text?.includes("La ventana"),
+      ),
+    null,
+    { timeout: 45000 },
+  );
+  assert.equal(await page.evaluate(() => window.waitedForPage), true);
   await page.locator('[data-action="stop-audio"]').click();
   passed.push(current);
   current =

@@ -120,7 +120,7 @@ export async function scanPdf(
           }
         }
         if (onPage) {
-          onPage(data, index);
+          await onPage(data, index);
           if (i % 8 === 0)
             await new Promise((resolve) => setTimeout(resolve, 0));
           continue;

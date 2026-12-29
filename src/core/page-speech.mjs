@@ -19,13 +19,16 @@ export function audioProgress(chapters, total, first = 0) {
       { index: sourceIndex ?? index + first, length: text.length },
     ]),
   );
-  return ({ chapter, offset }) => {
+  const progress = ({ chapter, offset }) => {
     const item = layout.get(chapter);
     if (!item || !total || !Number.isSafeInteger(offset) || offset < 0) return;
     return (
       (item.index + Math.min(1, offset / Math.max(1, item.length))) / total
     );
   };
+  progress.add = ({ id, index, text }) =>
+    layout.set(id, { index, length: text.length });
+  return progress;
 }
 
 export function paperAudioPage(progress, total) {

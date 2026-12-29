@@ -1,4 +1,4 @@
-# Libros físicos y digitales · Prueba 11
+# Libros físicos y digitales · Prueba 12
 
 ## Actualizar en Android
 
@@ -18,7 +18,7 @@ En la ficha física abre **Ficha, ubicación y préstamos → Escuchar una pági
 
 ## Escuchar un PDF escaneado
 
-En **Herramientas de lectura**, usa **Escuchar** para comenzar o retomar y **Escuchar desde aquí** para empezar en la página actual o en el fragmento reconocido. El lector prepara las páginas desde el punto de inicio hasta el final. Puedes cancelar o pulsar **Escuchar solo las páginas preparadas** para oír únicamente lo que ya está listo. Si eliges esta opción, vuelve a pulsar **Escuchar** al terminar para preparar el resto.
+En **Herramientas de lectura**, usa **Escuchar** para comenzar o retomar y **Escuchar desde aquí** para empezar en la página actual o en el fragmento reconocido. En un PDF escaneado, la voz arranca en cuanto encuentra texto legible. Mientras escuchas, la app reconoce las siguientes páginas. Si la voz alcanza al reconocimiento, verás **Preparando página**. La lectura sigue sola cuando hay texto disponible. Si pulsas **Pausar**, la voz esperará a que pulses **Continuar**. **Detener** cancela también la preparación. Mantén abierta la app mientras reconoce las páginas. Android puede suspender el reconocimiento al bloquear la pantalla.
 
 El reconocimiento se hace en el dispositivo. Al preparar la voz se unen palabras partidas y se corrigen algunos espacios, ligaduras y ceros confundidos con letras. La corrección es limitada y puede equivocarse. Las páginas ilegibles se pueden omitir. El procesamiento de un libro largo puede tardar. Se necesita una voz instalada. Para usar el teléfono sin internet, elige una voz sin conexión del sistema.
 
