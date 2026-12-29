@@ -17,10 +17,10 @@
 | **[Mac M1 o posterior](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6-macos-preview.1/Lector-libre-0.12.6-macOS-Apple-Silicon.dmg)** | macOS 12 o posterior con Apple Silicon. Abre el DMG y arrastra la app a Aplicaciones. |
 | **[Mac Intel](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6-macos-preview.1/Lector-libre-0.12.6-macOS-Intel.dmg)** | macOS 12 o posterior con Intel. Comprueba el procesador en **Acerca de este Mac**. |
 | **[Linux · DEB](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6-scan.12-multiplataforma/lector-libre_0.12.6-scan.12_amd64.deb)** | x86_64 con glibc 2.39 o posterior. [Cómo instalar](docs/LINUX.md) |
-| **[MEmu · APK](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6-preview.1/Lector-libre-0.12.6-MEmu.apk)** | Emulador Android x86 o x86_64. Instala la APK dentro del emulador. |
+| **[MEmu · APK](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6-scan.12-multiplataforma/Lector-Libre-0.12.6-scan.12-MEmu.apk)** | Emulador Android x86 o x86_64. Instala la APK dentro del emulador. |
 | [iPhone y iPad](docs/IOS.md) | Requiere un Mac, Xcode y firma propia. Aún no hay instalación directa. |
 
-La prueba 12 está disponible para Android ARM64 y Windows, además de Linux. Las demás descargas corresponden a versiones previas sin las últimas funciones de escaneo.
+Android, Windows, MEmu y Linux ya incluyen la prueba 12. Las descargas para Mac corresponden a una vista previa anterior.
 
 **¿Ya usas Lector Libre?** Antes de actualizar, guarda el ZIP de tu biblioteca digital y usa **Exportar estante** para conservar las fotos de los ejemplares físicos. En Android, la prueba del escáner se instala por separado de la edición original. Conserva la anterior hasta comprobar tus copias.
 
