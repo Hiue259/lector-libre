@@ -852,13 +852,18 @@ export async function physicalShelf(
       t,
       pick: pickImage,
       digital,
-      openDigital: async (id, phrase, { fromPaper = false } = {}) => {
+      openDigital: async (
+        id,
+        phrase,
+        { fromPaper = false, photo = false } = {},
+      ) => {
         if (await saveTo(index)) {
           dlg.close();
           await openDigital(
             id,
             phrase,
             fromPaper ? book.page / book.total : null,
+            photo,
           );
         }
       },

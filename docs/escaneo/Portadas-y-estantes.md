@@ -1,4 +1,4 @@
-# Libros físicos y digitales · Prueba 7
+# Libros físicos y digitales · Prueba 9
 
 ## Actualizar en Android
 
@@ -11,6 +11,25 @@
 - Desde la biblioteca digital, abre **••• → Guardar y ver ejemplar físico**. Esto guarda los cambios de la ficha digital. Si ya hay un vínculo en el estante general, se abre la ficha física. Si hay una coincidencia única por título y autor compatible, la aplicación pregunta si quieres vincularla. Si no, abre una ficha nueva. Revisa la edición y pulsa **Guardar libro** para conservarla.
 - Desde **Libros físicos**, entra en **Ficha, ubicación y préstamos → Edición digital**. Elige un libro que ya hayas importado. Se completan los datos vacíos de título, autor, género principal y saga, incluido el número cuando corresponde. Revisa esos campos si cambias la edición. La aplicación conserva las fotos y el avance por separado. Para desvincular, elige **Sin vincular** y guarda.
 - Para usar un perfil privado, ábrelo primero y vincula desde la ficha física. El acceso desde la biblioteca digital solo consulta el estante general. Si tienes varias copias enlazadas en el estante general, abre la primera.
+
+## Continuar en otro formato
+
+En la ficha física indica el total de páginas y la página actual. Abre **Ficha, ubicación y préstamos → Edición digital** y elige la copia importada.
+
+- **Guardar y continuar desde el papel** guarda las sesiones pendientes y cambia tu posición digital. La página 100 de 400 abre el libro cerca del 25 %.
+- **Usar página estimada** copia la posición digital al campo de página física. Revisa el número y pulsa **Guardar libro** para conservarlo.
+- **Guardar y abrir edición digital** conserva la posición digital guardada. Los avances siguen siendo independientes hasta que decidas trasladarlos.
+
+La estimación reparte el avance por capítulos o páginas digitales. Si las ediciones difieren mucho, busca una frase del párrafo donde te quedaste.
+
+## Encontrar el párrafo por foto
+
+1. Abre el ejemplar físico vinculado. En **Ficha, ubicación y préstamos**, despliega **Encontrar párrafo por foto**.
+2. Pulsa **Fotografiar página** o **Elegir foto de página**. Encuadra el párrafo de frente, con luz uniforme. También puedes escribirlo en **Texto de la página**.
+3. Revisa las palabras reconocidas. Selecciona al menos cinco palabras consecutivas, preferiblemente una frase distintiva. Sin selección se utiliza el texto completo hasta 48 palabras. Para textos más largos se toman las 48 centrales.
+4. Pulsa **Guardar ficha y buscar párrafo**. La aplicación guarda la ficha física y abre el buscador digital. Toca el resultado para ir al pasaje resaltado. Si se repite, compara los capítulos. Si aparece una coincidencia aproximada, revisa las palabras.
+
+La lectura de la foto utiliza el modelo de español de Tesseract en el dispositivo. La búsqueda compara palabras en orden, admite errores de reconocimiento y conserva las posiciones del texto digital. Ignora mayúsculas, tildes y puntuación. Se muestran hasta 50 resultados. Requiere texto extraíble y una redacción similar entre ediciones. No traduce el párrafo ni convierte un PDF de solo imágenes.
 
 ## Encontrar una cita
 

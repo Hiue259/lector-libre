@@ -1,3 +1,4 @@
+import { pageFragment } from "./core/page-match.mjs";
 import { isbn13, matchKey } from "./core/shelf-scan.mjs";
 import {
   details,
@@ -220,6 +221,84 @@ export function bookTools({
       "ph-note",
       t("Selecciona una frase en Citas o se buscará la última línea."),
     );
+    const pageTool = fold(info, t("Encontrar párrafo por foto"));
+    const buttons = el("div", "ph-row");
+    const guide = el(
+      "p",
+      "ph-note",
+      t(
+        "Fotografía unas líneas o elige una página. La imagen se procesa en este dispositivo.",
+      ),
+    );
+    const instructions = guide.textContent;
+    guide.setAttribute("role", "status");
+    pageTool.append(buttons, guide);
+    const recognized = field(
+      pageTool,
+      t("Texto de la página"),
+      "",
+      () => {},
+      "area",
+      12000,
+    );
+    recognized.rows = 6;
+    const findPage = button("Guardar ficha y buscar párrafo", () => {
+      const selected = recognized.value
+        .slice(recognized.selectionStart, recognized.selectionEnd)
+        .trim();
+      const fragment = pageFragment(selected || recognized.value);
+      if (!fragment) {
+        guide.textContent = t(
+          "Usa al menos cinco palabras seguidas del párrafo.",
+        );
+        recognized.focus();
+        return;
+      }
+      openDigital(m.link, fragment, { photo: true });
+    });
+    pageTool.append(findPage);
+    async function readPage(image) {
+      const target = m.link;
+      const active = () => pageTool.isConnected && target === m.link;
+      let engine;
+      for (const action of [...buttons.children, findPage])
+        action.disabled = true;
+      recognized.value = "";
+      recognized.readOnly = true;
+      guide.textContent = t("Leyendo la página…");
+      try {
+        const scale = Math.min(1, 2200 / Math.max(image.width, image.height));
+        const canvas = frame(image, image.width * scale, image.height * scale);
+        engine = recognition();
+        const { text } = await engine.read(canvas, 3);
+        if (!active()) return;
+        recognized.value = text.slice(0, 12000);
+        guide.textContent = pageFragment(text)
+          ? t(
+              "Corrige el texto o selecciona las líneas que leías. En páginas largas se usan hasta 48 palabras del centro.",
+            )
+          : t(
+              "Se reconoció poco texto. Acerca la cámara o escribe unas líneas.",
+            );
+      } catch {
+        if (active())
+          guide.textContent = t(
+            "No se pudo leer la página. Prueba otra foto o escribe el párrafo.",
+          );
+      } finally {
+        recognized.readOnly = false;
+        image.close();
+        engine?.close();
+        for (const action of [...buttons.children, findPage])
+          action.disabled = false;
+      }
+    }
+    for (const camera of [true, false])
+      buttons.append(
+        button(camera ? "Fotografiar página" : "Elegir foto de página", () =>
+          pick(camera, readPage, pageTool, "Fotografiar página"),
+        ),
+      );
     const progressNote = el("p", "ph-note");
     progressNote.setAttribute("role", "status");
     const copy = button("Usar página estimada", () => {
@@ -293,6 +372,9 @@ export function bookTools({
     form.append(open);
     function connect() {
       const d = digital.find((b) => b.id === m.link);
+      pageTool.hidden = !d;
+      guide.textContent = instructions;
+      recognized.value = "";
       updateProgress();
       open.hidden = search.hidden = note.hidden = !d;
       if (!d) return;

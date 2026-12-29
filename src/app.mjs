@@ -1,4 +1,5 @@
 import { topicHints } from "./core/phrase-topics.mjs";
+import { pageMatches } from "./core/page-match.mjs";
 import { findPassages, phraseHints } from "./core/phrase-search.mjs";
 import { chapterAssistant } from "./reading-room.mjs";
 import { physicalShelf } from "./physical.mjs";
@@ -1058,7 +1059,7 @@ function scanDocuments() {
     },
   });
 }
-async function openBook(id, phrase = "", paperProgress = null) {
+async function openBook(id, phrase = "", paperProgress = null, photo = false) {
   if (busy) return;
   const openStarted = performance.now();
   captureReading();
@@ -1139,6 +1140,12 @@ async function openBook(id, phrase = "", paperProgress = null) {
     )
       parsed.hasText = !!parsed.chapters[0].text.trim();
     if (phrase) {
+      if (photo)
+        ideaSearch = {
+          photo: true,
+          status: "Buscando el párrafo…",
+          busy: false,
+        };
       readerQuery = phrase;
       readerPanel = "search";
       readerResultLimit = 100;
@@ -2233,7 +2240,11 @@ async function renderReaderPanel() {
           readerPanel !== "search"
         )
           return false;
-        results.push(...findPassages(chapter, index, query, idea.hints));
+        results.push(
+          ...(idea.photo
+            ? pageMatches(chapter, index, query)
+            : findPassages(chapter, index, query, idea.hints)),
+        );
         results.sort((a, b) => b.score - a.score);
         if (results.length > 50) results.length = 50;
         return true;
@@ -2277,6 +2288,22 @@ async function renderReaderPanel() {
       )
         return;
     } else results = searchBook(bookDocument.chapters, query, { limit });
+  }
+  if (
+    idea?.photo &&
+    readerPanel === "search" &&
+    idea.status !== "No se pudieron revisar todos los capítulos."
+  ) {
+    const exact = results.filter((r) => r.exact);
+    if (exact.length) results = exact;
+    idea.status =
+      exact.length > 1
+        ? "El texto se repite. Elige el pasaje que leías."
+        : exact.length
+          ? "Coinciden todas las palabras. Toca el pasaje para abrirlo."
+          : results.length
+            ? "Coincidencia aproximada. Revisa el pasaje antes de abrirlo."
+            : "No se encontró el párrafo. Prueba con otras líneas o comprueba la edición.";
   }
   readerResults = results.slice(0, readerResultLimit);
   panel.hidden = !readerPanel;

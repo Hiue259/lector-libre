@@ -34,7 +34,7 @@ const bookBytes = zipSync({
   ),
   "OEBPS/second.xhtml": chapter(
     "Después del camino",
-    `${filler(45)}<p>Otro CAFÉ, al final del camino.</p>`,
+    `${filler(45)}<p>La ventana se abrió lentamente mientras las hojas caían sobre el jardín de la casa.</p><p>Otro CAFÉ, al final del camino.</p>`,
   ),
 });
 const fixture = addBook(
@@ -280,6 +280,97 @@ try {
   assert.equal(await paper.inputValue(), "100");
   await click("Guardar y abrir edición digital");
   await page.locator(".reader-footer").waitFor();
+  await page.locator('[data-action="back"]').first().click();
+  await page.locator('[data-action="physical-books"]').click();
+  await ph.locator(".ph-item").click();
+  await ph.getByText("Encontrar párrafo por foto", { exact: true }).click();
+  const photo = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1200;
+    canvas.height = 460;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, 1200, 460);
+    ctx.fillStyle = "black";
+    ctx.font = "48px Georgia";
+    [
+      "La ventana se abrió lentamente",
+      "mientras las hojas caían sobre",
+      "el jardín de la casa.",
+    ].forEach((line, i) => ctx.fillText(line, 60, 120 + 80 * i));
+    return canvas.toDataURL().split(",")[1];
+  });
+  const chooser = page.waitForEvent("filechooser");
+  await click("Elegir foto de página");
+  await (
+    await chooser
+  ).setFiles({
+    name: "pagina.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(photo, "base64"),
+  });
+  const read = ph.getByLabel("Texto de la página");
+  await page.waitForFunction(
+    () =>
+      Array.from(document.querySelectorAll("textarea")).some((x) =>
+        x.value.includes("ventana"),
+      ),
+    null,
+    { timeout: 45000 },
+  );
+  assert.match(await read.inputValue(), /lentamente/);
+  const go = ph.getByRole("button", { name: "Guardar ficha y buscar párrafo" });
+  await go.scrollIntoViewIfNeeded();
+  if (process.env.PH_SHOTS)
+    await ph.screenshot({ path: process.env.PH_SHOTS + "/Foto.png" });
+  await go.click();
+  await page.getByText(/Coinciden todas las palabras/).waitFor();
+  assert.equal(await page.locator("[data-search-result]").count(), 1);
+  if (process.env.PH_SHOTS)
+    await page
+      .locator("#reader-panel")
+      .screenshot({ path: process.env.PH_SHOTS + "/Pasaje.png" });
+  await page.locator("[data-search-result]").click();
+  await page.waitForFunction(
+    () => document.querySelector("#chapter")?.value === "1",
+  );
+  await page.locator(".prose [data-search-hit]").first().waitFor();
+  assert.match(
+    await page.locator(".prose [data-search-hit]").first().innerText(),
+    /ventana/,
+  );
+  for (const [fragment, status, count] of [
+    [
+      "La ventana se abri6 lentamente mientras las hojas caían sobre el jardín de la casa",
+      /Coincidencia aproximada/,
+      1,
+    ],
+    [
+      "Un relato conserva las palabras y el recuerdo de una tarde tranquila",
+      /El texto se repite/,
+      50,
+    ],
+    [
+      "Caminamos por playas desiertas hasta el amanecer",
+      /No se encontró el párrafo/,
+      0,
+    ],
+  ]) {
+    await page.locator('[data-action="back"]').first().click();
+    await page.locator('[data-action="physical-books"]').click();
+    await ph.locator(".ph-item").click();
+    await ph.getByText("Encontrar párrafo por foto", { exact: true }).click();
+    assert.equal(await read.inputValue(), "");
+    await read.fill("cabecera " + fragment + " pie");
+    await read.evaluate((field) =>
+      field.setSelectionRange(9, field.value.length - 4),
+    );
+    await go.click();
+    await page.getByText(status).waitFor();
+    assert.equal(await page.locator("[data-search-result]").count(), count);
+    assert.equal(await page.locator("#reader-search").inputValue(), fragment);
+    await page.keyboard.press("Escape");
+  }
   assert.deepEqual(errors, []);
   console.log("physical, digital, search by idea, fallback and series OK");
   await page.locator(".reader-footer").waitFor();

@@ -37,3 +37,5 @@ Una portada elegida se incorpora a la ficha al guardar el libro. Las copias del 
 El estante físico guarda el identificador de la edición digital. La copia del estante incluye este identificador y las citas. Para leer el libro en otro dispositivo, necesitas también la edición digital. El vínculo no copia los archivos ni sincroniza las posiciones de lectura.
 
 La búsqueda literal y el cálculo de coincidencias se realizan en el dispositivo. Al pulsar Buscar por idea se puede enviar a Ollama en el mismo dispositivo una instrucción con hasta 400 caracteres de la consulta, incluidos los que se hayan copiado desde una cita. El resto del libro no forma parte de esa petición. Si no hay respuesta útil, se utiliza el buscador temático integrado.
+
+Al usar **Encontrar párrafo por foto**, la aplicación procesa la imagen localmente y no añade la foto ni el texto reconocido a la ficha o a las citas. El fragmento elegido se usa en el buscador del libro vinculado. La búsqueda por foto no consulta a Ollama. El sistema de cámara puede conservar su propia copia de la foto.
