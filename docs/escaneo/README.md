@@ -1,6 +1,8 @@
-# Lector Libre · Prueba del escáner de estanterías
+# Lector Libre · Escáner de estanterías
 
 [Descargar la versión actual](../../README.md#descargas) · [Guía de estanterías, búsqueda y audio](Portadas-y-estantes.md)
+
+[Guía de Android](Guia-Android.md) · [Guía de Windows](Guia-Lector-Libre.md)
 
 ## Archivo histórico · Android · Prueba de escaneo del 24 de diciembre de 2026
 

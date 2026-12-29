@@ -1,0 +1,6 @@
+*.mjs text eol=lf
+src/**/*.css text eol=lf
+src/**/*.json text eol=lf
+tests/**/*.json text eol=lf
+/package.json text eol=lf
+/.prettierrc.json text eol=lf

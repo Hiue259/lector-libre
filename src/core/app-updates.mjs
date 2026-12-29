@@ -19,7 +19,9 @@ function installerPattern({ platform, architecture }) {
   switch (platform) {
     case "windows":
       if (arm64) return /[._-](?:arm64|aarch64)(?:[._-].*)?\.(?:exe|msi)$/i;
-      return x64 ? /(?:-windows|[._-]x64[._-].*)\.(?:exe|msi)$/i : null;
+      return x64
+        ? /(?:(?:-windows|[._-]x64[._-].*)\.(?:exe|msi)|-windows-x64\.zip)$/i
+        : null;
     case "macos":
       if (arm64) return /(?:apple[._-]silicon|aarch64|arm64|universal)\.dmg$/i;
       return x64 ? /(?:intel|x64|x86_64|universal)\.dmg$/i : null;

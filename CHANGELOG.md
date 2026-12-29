@@ -1,5 +1,9 @@
 # Cambios
 
+## Próxima versión
+
+- El aviso de actualizaciones de Windows x64 también reconoce el paquete portátil terminado en `-Windows-x64.zip`. Los archivos de código y simulador quedan excluidos.
+
 ## 0.12.6 · Versión estable
 
 [Descargas verificadas](https://github.com/darckartss19/lector-libre/releases/tag/v0.12.6) · [Registro de validación](VALIDACION.md)

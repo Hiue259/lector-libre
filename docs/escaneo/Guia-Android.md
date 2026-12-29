@@ -1,6 +1,6 @@
-# Probar el escáner en Android
+# Escanear una estantería en Android
 
-**Lector Libre Escáner** es una versión de prueba para Android ARM64. Tiene su propia biblioteca y se instala junto a Lector Libre. Si tienes una versión anterior del lector, consérvala. No hace falta borrar datos.
+**Lector Libre Escáner** está disponible para [Android ARM64](../../README.md#descargas). Tiene su propia biblioteca y se instala junto a Lector Libre. Si tienes una versión anterior del lector, consérvala. No hace falta borrar datos.
 
 1. Copia la APK y la [foto de ejemplo](../../tests/fixtures/estante-prueba.png) al teléfono. Abre la APK desde Archivos y revisa el nombre que muestra Android. Si Android solicita permiso para instalar desde esa aplicación, puedes retirarlo al terminar. Mantén activado Play Protect.
 2. Abre **Lector Libre Escáner**. Pulsa ☰ y entra en **Libros físicos → Escanear repisa**.
@@ -11,6 +11,6 @@
 
 La lectura del texto funciona sin conexión con un modelo en español. Admite hasta 8 filas y 100 libros por foto. Si los títulos salen pequeños o la lectura tarda demasiado, fotografía una fila a la vez. Usa imágenes JPG, PNG o WebP de hasta 25 MB. El reconocimiento puede fallar con letras decorativas o lomos inclinados.
 
-Usa **Exportar estante** o **Copia cifrada** antes de desinstalar la prueba. Comprueba que el archivo esté guardado fuera de la aplicación. La copia digital del lector no incluye la colección física.
+Usa **Exportar estante** o **Copia cifrada** antes de desinstalar la aplicación. Comprueba que el archivo esté guardado fuera de la aplicación. La copia digital del lector no incluye la colección física.
 
 Si algo falla, anota modelo del teléfono, versión de Android, botón que pulsaste, cantidad de libros reales y cuántos detectó. Una captura sin datos privados ayuda a localizar el problema.

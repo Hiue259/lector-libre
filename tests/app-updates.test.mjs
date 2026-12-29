@@ -99,3 +99,20 @@ test("compares version components numerically and ignores older releases", () =>
     null,
   );
 });
+test("recognizes portable Windows x64 releases without confusing source or simulator archives", () => {
+  const archives = [
+    "Lector-Libre-0.12.6-iOS-Simulator.zip",
+    "Lector-Libre-0.12.6-iOS-Xcode.zip",
+    "Lector-Libre-0.12.6-Windows-arm64.zip",
+    "Lector-Libre-0.12.6-Windows-x64.zip.sha256",
+    "Lector-Libre-0.12.6-Windows-x64.zip",
+  ];
+  const platform = { ...windows, releaseVersion: "0.12.4" };
+  const records = [release("v0.12.6", archives, { prerelease: false })];
+  assert.equal(selectAppUpdate(records, platform)?.filename, archives.at(-1));
+  assert.equal(selectAppUpdate(records, windows), null);
+  assert.equal(
+    selectAppUpdate(records, { ...platform, architecture: "aarch64" }),
+    null,
+  );
+});
