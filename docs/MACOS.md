@@ -3,7 +3,7 @@
 En el menú Apple, abre **Acerca de este Mac** para identificar el procesador. Necesitas macOS 12 o posterior.
 
 - [Apple Silicon, M1 o posterior · Prueba 12](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6-scan.12-multiplataforma/Lector-Libre-0.12.6-scan.12-Apple-Silicon.dmg)
-- [Intel · Vista previa anterior](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6-macos-preview.1/Lector-libre-0.12.6-macOS-Intel.dmg)
+- [Intel · Prueba 12](https://github.com/darckartss19/lector-libre/releases/download/v0.12.6-scan.12-multiplataforma/Lector-Libre-0.12.6-scan.12-Intel.dmg)
 
 La prueba 12 incorpora la estantería física, la búsqueda en páginas escaneadas y el enlace de ejemplares de papel con archivos digitales. La lectura en voz alta y la sincronización con Drive siguen desactivadas en Mac. [Guía de uso](escaneo/Portadas-y-estantes.md) · [Sumas SHA-256](https://github.com/darckartss19/lector-libre/releases/tag/v0.12.6-scan.12-multiplataforma)
 
