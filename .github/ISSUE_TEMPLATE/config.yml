@@ -1,1 +1,8 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Preguntas y conversaciones
+    url: https://github.com/darckartss19/lector-libre/discussions
+    about: Comparte dudas de uso, consejos o ideas abiertas.
+  - name: Reportar una vulnerabilidad en privado
+    url: https://github.com/darckartss19/lector-libre/security/advisories/new
+    about: Usa este canal si el problema afecta datos privados o seguridad.

@@ -1,8 +1,13 @@
 name: Proponer una mejora
-description: Explica qué necesidad cubriría tu idea.
+description: Describe qué te gustaría poder hacer.
 title: "[idea] "
 labels: ["enhancement"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        **Este informe es público.** Usa muestras inventadas. No subas libros protegidos, datos personales, contraseñas ni archivos de tu biblioteca.
+        [Reportar un problema de seguridad en privado](https://github.com/darckartss19/lector-libre/security/advisories/new).
   - type: dropdown
     id: plataforma
     attributes:
@@ -10,25 +15,25 @@ body:
       options:
         - Windows
         - Android
+        - macOS
+        - Linux
+        - iPhone o iPad
         - MEmu u otro emulador
+        - Varias plataformas
+        - Otra
     validations:
       required: true
-  - type: input
-    id: version
-    attributes:
-      label: Versión del lector
-      placeholder: 0.12.2
-    validations:
-      required: true
-  - type: input
-    id: dispositivo
-    attributes:
-      label: Dispositivo y versión del sistema
   - type: textarea
-    id: detalle
+    id: necesidad
     attributes:
-      label: Cuéntanos los detalles
-      description: No incluyas credenciales, libros completos ni datos personales.
-      placeholder: Qué problema resuelve tu propuesta y cómo te gustaría usarla.
+      label: "¿Qué quieres hacer?"
+      placeholder: "Describe una situación concreta."
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: "¿Cómo te gustaría que funcionara?"
+      placeholder: "Indica si necesitas usarlo sin conexión."
     validations:
       required: true

@@ -1,15 +1,47 @@
 # Cómo contribuir
 
-Puedes ayudar con una reseña, un error reproducible, una propuesta de mejora o una contribución de código. Abre un issue usando los formularios del repositorio. Para cambios grandes, comenta primero el objetivo y el comportamiento esperado.
+Elige una [primera tarea](https://github.com/darckartss19/lector-libre/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) o abre una [conversación](https://github.com/darckartss19/lector-libre/discussions) para coordinar un cambio grande. Consulta el [mapa del código](docs/ARQUITECTURA.md) y el [código de conducta](CODE_OF_CONDUCT.md).
 
-En un error indica plataforma, dispositivo, versión del lector, formato del documento, pasos y resultado esperado. Usa documentos de prueba y evita incluir datos personales. No se necesitan credenciales ni libros completos para un reporte.
+## Preparar el entorno
 
-Para una contribución de código: instala las dependencias, conserva el estilo del proyecto, añade pruebas que cubran el problema cuando corresponda y ejecuta las comprobaciones relevantes. Mantén Drive desactivado en la distribución pública. No añadas claves, libros personales ni archivos generados al repositorio.
+Desde la raíz del repositorio, usa Node.js 24 y pnpm 11.25.0, las versiones de CI. Instala las dependencias con `pnpm install --frozen-lockfile`.
 
-El proyecto usa MIT para su código y conserva las licencias de sus dependencias. Las mejoras de estabilidad, accesibilidad, rendimiento y experiencia en dispositivos reales tienen prioridad en esta primera etapa.
+### Interfaz web
 
-Ejecuta `pnpm install --frozen-lockfile` y `pnpm verify` con Node.js 24, pnpm 11.25.0, Rust en PATH y Microsoft Edge instalado. `pnpm test:browser` ejecuta las suites completas por separado. Para trabajar con una sola, ejecuta `node tests/browser-nombre.mjs`.
+Ejecuta `pnpm dev` y abre la dirección local que imprime Vite. Para generar `dist/`, usa `pnpm build`. Las funciones que requieren archivos del sistema, la biblioteca nativa o voces necesitan Tauri o el entorno simulado de las pruebas de navegador.
 
-Cada corrección de comportamiento debe incluir una prueba que reproduzca el defecto. Actualiza las simulaciones cuando cambie el contrato nativo y conserva las comprobaciones funcionales. Las pruebas de voz que necesitan motores, modelos o un dispositivo Android deben declarar sus requisitos y registrar lo que no se haya podido ejecutar.
+### Escritorio
 
-Mantén la documentación de la raíz junto al cambio. `python scripts/prepare-source.py` la incluye sin reescribir versiones ni instrucciones; el ZIP usa la versión de package.json. No se incluyen claves de firma ni datos locales.
+Instala Rust con Cargo en el PATH y los requisitos de compilación de Tauri de tu sistema. Windows requiere las herramientas C++ y WebView2. Consulta las guías de [Linux](docs/LINUX.md) y [macOS](docs/MACOS.md).
+
+Con `pnpm dev` activo, ejecuta `pnpm tauri dev` en otra terminal. Para compilar Windows, ejecuta `pnpm build` y después `pnpm tauri build --bundles nsis`.
+
+### Android
+
+Instala JDK, SDK y NDK de Android, configura `JAVA_HOME`, `ANDROID_HOME` y `NDK_HOME` y añade los destinos Rust. En PowerShell usa lo siguiente.
+
+```powershell
+rustup target add aarch64-linux-android x86_64-linux-android i686-linux-android
+./scripts/build-android.ps1
+```
+
+El script genera APK de desarrollo con tu identidad local. [Guía de Android](ANDROID.md) · [Preparar iOS en un Mac](docs/IOS.md)
+
+### Pruebas
+
+| Objetivo | Comando | Requisitos adicionales |
+| --- | --- | --- |
+| Formato y lógica de la interfaz | `pnpm format:check` y `pnpm test` | Los casos específicos de plataforma pueden omitirse |
+| Rust | `pnpm build` y `cargo test --manifest-path src-tauri/Cargo.toml --locked` | Rust y dependencias nativas |
+| Navegador | `pnpm build` y `pnpm test:browser` | Edge instalado para Playwright |
+| Comprobación completa | `pnpm verify` | Rust, entorno nativo y Edge |
+
+Para una sola suite, usa por ejemplo `node tests/browser-pdf.mjs` tras compilar. Edge solo es necesario para las pruebas de navegador y la verificación completa. Ollama con `qwen3:4b` es opcional. Algunas pruebas de voz requieren motores, modelos o dispositivos concretos.
+
+## Enviar un cambio
+
+1. Crea una rama desde `main`. Conserva el estilo del proyecto y añade una prueba que reproduzca cada defecto corregido.
+2. Mantén `drive-sync` desactivado en las compilaciones públicas. Usa datos ficticios. Excluye credenciales, libros personales y archivos generados.
+3. Abre una solicitud hacia `main`. Describe cómo probar el cambio, el impacto sin conexión y las pruebas omitidas. [CI](https://github.com/darckartss19/lector-libre/actions/workflows/ci.yml) valida formato, JavaScript, compilación web y Rust. Las pruebas de navegador se ejecutan por separado.
+
+Usa los [formularios](https://github.com/darckartss19/lector-libre/issues/new/choose) para errores, sugerencias y reseñas. Para asuntos sensibles, sigue la [política de seguridad](SECURITY.md). Las contribuciones al código propio se distribuyen bajo [MIT](LICENSE).

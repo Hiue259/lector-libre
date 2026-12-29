@@ -1,8 +1,13 @@
 name: Reportar un error
-description: Ayúdanos a reproducir un problema.
+description: Explica cómo reproducir el problema.
 title: "[error] "
 labels: ["bug"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        **Este informe es público.** Usa muestras inventadas. No subas libros protegidos, datos personales, contraseñas ni archivos de tu biblioteca.
+        [Reportar un problema de seguridad en privado](https://github.com/darckartss19/lector-libre/security/advisories/new).
   - type: dropdown
     id: plataforma
     attributes:
@@ -10,25 +15,46 @@ body:
       options:
         - Windows
         - Android
+        - macOS
+        - Linux
+        - iPhone o iPad
         - MEmu u otro emulador
+        - Varias plataformas
+        - Otra
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: Versión del lector
-      placeholder: 0.12.2
+      label: "Versión de Lector Libre"
+      placeholder: "Por ejemplo, 0.12.6"
     validations:
       required: true
   - type: input
-    id: dispositivo
+    id: sistema
     attributes:
-      label: Dispositivo y versión del sistema
+      label: "Dispositivo y sistema"
+      placeholder: "Por ejemplo, Windows 11 x64"
+    validations:
+      required: true
+  - type: input
+    id: formato
+    attributes:
+      label: "Formato del libro"
+      placeholder: "EPUB, PDF escaneado, TXT o no aplica"
+    validations:
+      required: true
   - type: textarea
-    id: detalle
+    id: pasos
     attributes:
-      label: Cuéntanos los detalles
-      description: No incluyas credenciales, libros completos ni datos personales.
-      placeholder: Pasos para reproducirlo, resultado esperado, resultado real y formato del documento.
+      label: "Pasos para reproducirlo"
+      placeholder: "Empieza por la pantalla donde aparece el problema."
+    validations:
+      required: true
+  - type: textarea
+    id: resultado
+    attributes:
+      label: "Resultado esperado y resultado real"
+      placeholder: "Indica qué esperabas y qué ocurrió."
     validations:
       required: true

@@ -1,7 +1,12 @@
 name: Reseña de la aplicación
-description: Cuéntanos qué te gustó y qué cambiarías.
+description: Comparte tu experiencia de lectura.
 title: "[opinion] "
 body:
+  - type: markdown
+    attributes:
+      value: |
+        **Este informe es público.** Usa muestras inventadas. No subas libros protegidos, datos personales, contraseñas ni archivos de tu biblioteca.
+        [Reportar un problema de seguridad en privado](https://github.com/darckartss19/lector-libre/security/advisories/new).
   - type: dropdown
     id: plataforma
     attributes:
@@ -9,25 +14,25 @@ body:
       options:
         - Windows
         - Android
+        - macOS
+        - Linux
+        - iPhone o iPad
         - MEmu u otro emulador
+        - Varias plataformas
+        - Otra
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: Versión del lector
-      placeholder: 0.12.2
+      label: "Versión de Lector Libre"
+      placeholder: "Por ejemplo, 0.12.6"
     validations:
-      required: true
-  - type: input
-    id: dispositivo
-    attributes:
-      label: Dispositivo y versión del sistema
+      required: false
   - type: textarea
-    id: detalle
+    id: experiencia
     attributes:
-      label: Cuéntanos los detalles
-      description: No incluyas credenciales, libros completos ni datos personales.
-      placeholder: Qué funciona bien, qué se siente incómodo y qué cambiarías.
+      label: "¿Cómo fue tu experiencia?"
+      placeholder: "Cuéntanos qué leíste, qué funcionó bien y qué mejorarías sin incluir datos personales."
     validations:
       required: true

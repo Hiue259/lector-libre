@@ -1,0 +1,17 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Esta conversación es pública. Usa ejemplos inventados y evita compartir datos personales o libros protegidos. Para vulnerabilidades, utiliza el [canal privado](https://github.com/darckartss19/lector-libre/security/advisories/new).
+  - type: input
+    id: plataforma
+    attributes:
+      label: Plataforma y versión
+      description: Indica tu dispositivo y la versión del lector si son relevantes.
+  - type: textarea
+    id: contexto
+    attributes:
+      label: "¿Qué intentas hacer?"
+      description: Indica el paso en el que necesitas ayuda y qué has probado.
+    validations:
+      required: true
